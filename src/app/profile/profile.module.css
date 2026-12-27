@@ -1,407 +1,529 @@
-/* Profile Design System Variables */
-.container {
-  --profile-bg: #F9FAFB;
-  --profile-card-bg: #FFFFFF;
-  --profile-text-main: #111827;
-  --profile-text-muted: #6B7280;
-  --profile-accent-purple: #534AB7;
-  --profile-accent-purple-glow: rgba(83, 74, 183, 0.1);
-  --profile-teal-text: #0D9488;
-  --profile-teal-bg: #F0FDFA;
-  --profile-blue-text: #2563EB;
-  --profile-blue-bg: #EFF6FF;
-  --profile-gold: #EF9F27;
-  --profile-border: #E5E7EB;
-  --profile-hairline: 0.5px;
-  --radius-xl: 24px;
-  --radius-lg: 16px;
-  --radius-md: 12px;
-  
-  min-height: 100vh;
-  background-color: var(--profile-bg);
-  color: var(--profile-text-main);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  padding-bottom: 80px;
+/* DAL Profile Page — Light-first Black/Gold/Off-White System */
+
+.page {
+    min-height: calc(100vh - 64px);
+    background-color: var(--background);
+    color: var(--text-primary);
+    padding: clamp(24px, 4vw, 48px) clamp(16px, 4vw, 32px) 80px;
 }
 
-:global(.dark-mode) .container {
-  --profile-bg: #09090B;
-  --profile-card-bg: #18181B;
-  --profile-text-main: #F9FAFB;
-  --profile-text-muted: #A1A1AA;
-  --profile-border: #27272A;
-  --profile-teal-bg: rgba(13, 148, 136, 0.15);
-  --profile-blue-bg: rgba(37, 99, 235, 0.15);
+.loadingWrap {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--background);
 }
 
-/* Main Layout */
-.mainContent {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px;
+.shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 }
 
-/* Header & Cover Section */
-.heroSection {
-  margin-bottom: 24px;
-  border-bottom: var(--profile-hairline) solid var(--profile-border);
-  background: var(--profile-card-bg);
+/* ─── Hero Card ─── */
+.heroCard {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
 }
 
 .cover {
-  height: 200px;
-  background: linear-gradient(135deg, var(--profile-accent-purple) 0%, #3B348B 100%);
-  position: relative;
-  overflow: hidden;
+    position: relative;
+    height: 168px;
+    background: var(--brand-black);
+    border-bottom: 2px solid var(--brand-gold);
+    overflow: hidden;
 }
 
-.cover::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%);
+.coverImage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.42;
 }
 
-.profileHeader {
-  padding: 0 40px 32px;
-  margin-top: -60px;
-  display: flex;
-  align-items: flex-end;
-  gap: 28px;
-  position: relative;
-  z-index: 2;
+.coverScrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(13, 13, 13, 0.85) 0%, rgba(13, 13, 13, 0.5) 60%, rgba(201, 162, 39, 0.18) 100%);
+}
+
+/* Identity Bar — Name & email sit cleanly on card surface below cover */
+.identityBar {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 0 32px 24px;
+    position: relative;
 }
 
 .avatarWrapper {
-  position: relative;
+    position: relative;
+    margin-top: -56px;
+    flex-shrink: 0;
 }
 
 .avatar {
-  width: 130px;
-  height: 130px;
-  border-radius: 50%;
-  background-color: var(--profile-card-bg);
-  border: 4px solid var(--profile-card-bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2.5rem;
-  font-weight: 700;
-  color: var(--profile-accent-purple);
-  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: var(--brand-black);
+    border: 4px solid var(--card-bg);
+    box-shadow: 0 0 0 2px var(--brand-gold), var(--shadow-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.avatarImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.avatarInitials {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--brand-gold-light);
+    letter-spacing: -0.02em;
 }
 
 .cameraBtn {
-  position: absolute;
-  bottom: 5px;
-  right: 5px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--profile-card-bg);
-  border: var(--profile-hairline) solid var(--profile-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--profile-text-muted);
-  cursor: pointer;
-  transition: all 0.2s ease;
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--card-bg);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
 }
 
-.cameraBtn:hover {
-  background: var(--profile-accent-purple);
-  color: white;
-  border-color: var(--profile-accent-purple);
+.cameraBtn:hover:not(:disabled) {
+    background: var(--brand-gold);
+    border-color: var(--brand-gold);
+    color: var(--brand-black);
+}
+
+.cameraBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .userInfo {
-  padding-bottom: 15px;
+    padding-top: 16px;
+    min-width: 0;
+    flex: 1;
+}
+
+.nameRow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
 .userName {
-  font-size: 2.25rem;
-  font-weight: 800;
-  margin: 0;
-  letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+    margin: 0;
+    line-height: 1.15;
+}
+
+.tierBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+    background: var(--warning-bg);
+    border: 1px solid rgba(154, 103, 0, 0.24);
+    color: var(--color-gold);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.adminBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    background: var(--brand-black);
+    color: var(--brand-gold-light);
+    font-size: 0.75rem;
+    font-weight: 700;
 }
 
 .userEmail {
-  color: var(--profile-text-muted);
-  font-size: 1rem;
-  margin: 4px 0 12px;
+    color: var(--text-secondary);
+    font-size: 0.925rem;
+    margin: 6px 0 0;
 }
 
-.badgeGroup {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+/* ─── Unified Single-Strip Stats Bar ─── */
+.statsStrip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--border);
+    background: var(--surface-subtle);
 }
 
-.badge {
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.statCell {
+    padding: 18px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-right: 1px solid var(--border);
 }
 
-.tealBadge {
-  color: var(--profile-teal-text);
-  background-color: var(--profile-teal-bg);
+.statCell:last-child {
+    border-right: none;
 }
 
-.blueBadge {
-  color: var(--profile-blue-text);
-  background-color: var(--profile-blue-bg);
+.statLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
 }
 
-/* Stats Dashboard Bar */
-.metricsBar {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  margin-bottom: 32px;
+.statLabel svg {
+    color: var(--color-gold);
 }
 
-.metricCard {
-  background-color: var(--profile-card-bg);
-  border: var(--profile-hairline) solid var(--profile-border);
-  border-radius: var(--radius-md);
-  padding: 24px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
+.statValue {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.15;
 }
 
-.metricIcon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--profile-teal-bg);
-  color: var(--profile-teal-text);
-}
-
-.metricInfo {
-  display: flex;
-  flex-direction: column;
-}
-
-.metricValue {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.metricLabel {
-  font-size: 0.85rem;
-  color: var(--profile-text-muted);
-  margin-top: 4px;
-  font-weight: 500;
-}
-
-/* Main Two-Column Grid */
-.dashboardGrid {
-  display: grid;
-  grid-template-columns: 1fr 340px;
-  gap: 32px;
-  align-items: start;
+/* ─── Two-Column Main Content ─── */
+.contentGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    align-items: start;
 }
 
 .card {
-  background-color: var(--profile-card-bg);
-  border: var(--profile-hairline) solid var(--profile-border);
-  border-radius: var(--radius-lg);
-  padding: 32px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(20px, 3vw, 28px);
+    box-shadow: var(--shadow-sm);
 }
 
 .cardTitle {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin-bottom: 24px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
-/* Form Styles */
+.cardTitle svg {
+    color: var(--color-gold);
+}
+
+/* Form */
 .formGrid {
-  display: grid;
-  gap: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
 }
 
 .formField {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
 .formField label {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--profile-text-main);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
 }
 
 .formField input,
 .formField textarea {
-  width: 100%;
-  padding: 12px 16px;
-  border: var(--profile-hairline) solid var(--profile-border);
-  border-radius: var(--radius-md);
-  background-color: transparent;
-  color: var(--profile-text-main);
-  font-family: inherit;
-  font-size: 1rem;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--input-border);
+    border-radius: var(--radius-md);
+    background-color: var(--input-bg);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .formField textarea {
-  min-height: 120px;
-  resize: vertical;
+    min-height: 112px;
+    resize: vertical;
+    line-height: 1.55;
 }
 
 .formField input:focus,
 .formField textarea:focus {
-  outline: none;
-  border-color: var(--profile-accent-purple);
-  box-shadow: 0 0 0 4px var(--profile-accent-purple-glow);
+    outline: none;
+    border-color: var(--input-focus);
+    box-shadow: var(--focus-ring);
 }
 
 .formActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 16px;
-  margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 4px;
 }
 
 .saveBtn {
-  background-color: var(--profile-accent-purple);
-  color: white;
-  border: none;
-  padding: 12px 28px;
-  border-radius: 30px;
-  font-weight: 600;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease;
+    background-color: var(--brand-gold);
+    color: var(--brand-black);
+    border: none;
+    padding: 11px 24px;
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), transform var(--transition-fast);
 }
 
-.saveBtn:hover {
-  background-color: #4338CA;
-  transform: translateY(-1px);
+.saveBtn:hover:not(:disabled) {
+    background-color: var(--brand-gold-light);
+    transform: translateY(-1px);
 }
 
 .saveBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 .cancelBtn {
-  background: transparent;
-  border: var(--profile-hairline) solid var(--profile-border);
-  color: var(--profile-text-main);
-  padding: 12px 24px;
-  border-radius: 30px;
-  font-weight: 600;
-  font-size: 0.95rem;
-  cursor: pointer;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    padding: 11px 20px;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
 }
 
-/* Influence Column */
-.influenceCard {
-  position: sticky;
-  top: 100px;
+.cancelBtn:hover {
+    background: var(--surface-subtle);
 }
 
-.influenceRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 0;
-  border-bottom: var(--profile-hairline) solid var(--profile-border);
+.successMessage,
+.errorMessage {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    font-weight: 500;
 }
 
-.influenceRow:last-child {
-  border-bottom: none;
+.successMessage {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid rgba(22, 121, 75, 0.25);
 }
 
-.influenceLabel {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.95rem;
-  color: var(--profile-text-muted);
+.errorMessage {
+    background: var(--error-bg);
+    color: var(--error);
+    border: 1px solid rgba(185, 28, 28, 0.25);
 }
 
-.influenceValue {
-  font-weight: 700;
-  font-size: 1rem;
+/* Side Column */
+.sideColumn {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
 
-/* Footer Section */
-.profileFooter {
-  margin-top: 60px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 24px;
+.tierSummary {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.tierCurrent {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+}
+
+.tierMeta {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.progressTrack {
+    width: 100%;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.progressFill {
+    height: 100%;
+    background: var(--brand-gold);
+    border-radius: var(--radius-full);
+    transition: width var(--transition-normal);
+}
+
+.quickLinks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.quickLink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    border-radius: var(--radius-md);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.quickLink:hover {
+    border-color: var(--color-gold);
+    background: var(--card-bg);
+}
+
+.accountFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+}
+
+.userId {
+    font-size: 0.78rem;
+    color: var(--text-muted);
 }
 
 .signOutBtn {
-  background: transparent;
-  border: none;
-  color: #EF4444;
-  font-weight: 600;
-  font-size: 1rem;
-  cursor: pointer;
-  padding: 12px 24px;
-  border-radius: var(--radius-md);
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    color: var(--error);
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
 }
 
 .signOutBtn:hover {
-  background: rgba(239, 68, 68, 0.05);
+    background: var(--error-bg);
 }
 
-/* Responsive Overrides */
-@media (max-width: 1024px) {
-  .dashboardGrid {
-    grid-template-columns: 1fr;
-  }
-  .influenceCard {
-    position: static;
-  }
+/* ─── Responsive ─── */
+@media (max-width: 960px) {
+    .contentGrid {
+        grid-template-columns: 1fr;
+    }
 }
 
-@media (max-width: 768px) {
-  .metricsBar {
-    grid-template-columns: 1fr;
-  }
-  .profileHeader {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 0 20px 32px;
-  }
-  .userInfo {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .badgeGroup {
-    justify-content: center;
-  }
-  .userName {
-    font-size: 1.75rem;
-  }
+@media (max-width: 640px) {
+    .cover {
+        height: 128px;
+    }
+
+    .identityBar {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0 20px 20px;
+        gap: 12px;
+    }
+
+    .avatarWrapper {
+        margin-top: -48px;
+    }
+
+    .avatar {
+        width: 96px;
+        height: 96px;
+    }
+
+    .userInfo {
+        padding-top: 0;
+    }
+
+    .statsStrip {
+        grid-template-columns: 1fr;
+    }
+
+    .statCell {
+        padding: 14px 20px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .statCell:last-child {
+        border-bottom: none;
+    }
+
+    .formActions {
+        flex-direction: column-reverse;
+    }
+
+    .saveBtn,
+    .cancelBtn {
+        width: 100%;
+    }
 }

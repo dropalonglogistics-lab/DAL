@@ -33,11 +33,20 @@ export default function Footer() {
                     <div className={styles.brand}>
                         <Link href="/" className={styles.logoLink}>
                             <Image
+                                src="/dal-logo-dark.png"
+                                alt="Drop Along Logistics (DAL)"
+                                height={34}
+                                width={58}
+                                style={{ height: '34px', width: 'auto' }}
+                                className={`${styles.logo} logo-for-light`}
+                            />
+                            <Image
                                 src="/dal-logo-light.png"
                                 alt="Drop Along Logistics (DAL)"
-                                height={32}
-                                width={120}
-                                className={styles.logo}
+                                height={34}
+                                width={58}
+                                style={{ height: '34px', width: 'auto' }}
+                                className={`${styles.logo} logo-for-dark`}
                             />
                         </Link>
                         <p className={styles.tagline}>

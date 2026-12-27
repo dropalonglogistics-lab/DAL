@@ -144,10 +144,19 @@ export default function Sidebar({ isOpen, onClose }) {
                 <div className={styles.sidebarLogo}>
                     <Link href="/">
                         <Image
+                            src="/dal-logo-dark.png"
+                            alt="DAL"
+                            height={36}
+                            width={36}
+                            className="logo-for-light"
+                            style={{ objectFit: 'contain', paddingBottom: '16px' }}
+                        />
+                        <Image
                             src="/dal-logo-light.png"
                             alt="DAL"
                             height={36}
                             width={36}
+                            className="logo-for-dark"
                             style={{ objectFit: 'contain', paddingBottom: '16px' }}
                         />
                     </Link>

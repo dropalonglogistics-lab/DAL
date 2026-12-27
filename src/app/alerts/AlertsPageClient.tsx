@@ -227,10 +227,11 @@ export default function AlertsPageClient() {
             <div className={styles.filterRow}>
                 <Filter size={16} style={{ color: 'var(--text-secondary)', flexShrink: 0 }} />
                 <select
+                    aria-label="Filter alerts by area"
                     value={area}
                     onChange={e => setArea(e.target.value)}
                     className={styles.select}
-                    style={{ width: 'auto', minWidth: '160px' }}
+                    style={{ width: 'auto', minWidth: '180px' }}
                 >
                     {PH_AREAS_TOP.map(a => <option key={a} value={a}>{a}</option>)}
                 </select>

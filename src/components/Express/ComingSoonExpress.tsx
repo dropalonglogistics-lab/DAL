@@ -62,11 +62,20 @@ export default function ComingSoonExpress() {
     return (
         <div className={styles.page}>
             <Image
+                src="/dal-logo-dark.png"
+                alt="Drop Along Logistics"
+                width={68}
+                height={40}
+                style={{ height: '40px', width: 'auto' }}
+                className={`${styles.logo} logo-for-light`}
+            />
+            <Image
                 src="/dal-logo-light.png"
                 alt="Drop Along Logistics"
-                width={110}
-                height={32}
-                className={styles.logo}
+                width={68}
+                height={40}
+                style={{ height: '40px', width: 'auto' }}
+                className={`${styles.logo} logo-for-dark`}
             />
 
             <h1 className={styles.heading}>Same-Hour Delivery Across Port Harcourt.</h1>

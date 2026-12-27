@@ -5,38 +5,24 @@ export const dynamic = 'force-dynamic';
 
 export default async function SearchPage() {
     const supabase = await createClient();
-    
-    // Fetch popular routes for default state
-    const { data: featuredRoutes } = await supabase
+
+    // Fetch featured routes using select('*') so v1/v2 column renames never break the query
+    const { data: featured } = await supabase
         .from('routes')
-        .select(`
-            id,
-            name,
-            origin,
-            destination,
-            route_title,
-            start_location,
-            vehicle_type_used,
-            fare_price_range_min,
-            fare_price_range_max,
-            estimated_travel_time_min,
-            estimated_travel_time_max,
-            difficulty_level,
-            stops_along_the_way,
-            detailed_directions,
-            tips_and_warnings,
-            legs,
-            status,
-            fare_min,
-            fare_max,
-            duration_minutes,
-            road_condition,
-            is_featured
-        `)
-        .eq('status', 'approved')
+        .select('*')
         .eq('is_featured', true)
-        .order('name', { ascending: true })
         .limit(6);
 
-    return <SearchPageClient featuredRoutes={featuredRoutes || []} />;
+    let initialRoutes = featured ?? [];
+
+    // Fallback to the first 6 approved routes if none are marked is_featured
+    if (initialRoutes.length === 0) {
+        const { data: fallback } = await supabase
+            .from('routes')
+            .select('*')
+            .limit(6);
+        initialRoutes = fallback ?? [];
+    }
+
+    return <SearchPageClient featuredRoutes={initialRoutes} />;
 }

@@ -22,7 +22,7 @@ export default function Navbar() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isAvatarDropdownOpen, setIsAvatarDropdownOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
-    const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+    const [theme, setTheme] = useState<'light' | 'dark'>('light');
     const [user, setUser] = useState<any>(null);
     const [profile, setProfile] = useState<any>(null);
     const router = useRouter();
@@ -137,9 +137,18 @@ export default function Navbar() {
                 {/* Logo */}
                 <Link href="/" className={styles.logo}>
                     <img
+                        src="/dal-logo-dark.png"
+                        alt="Drop Along Logistics"
+                        height={34}
+                        style={{ height: '34px', width: 'auto' }}
+                        className="logo-for-light"
+                    />
+                    <img
                         src="/dal-logo-light.png"
                         alt="Drop Along Logistics"
-                        height={42}
+                        height={34}
+                        style={{ height: '34px', width: 'auto' }}
+                        className="logo-for-dark"
                     />
                 </Link>
 

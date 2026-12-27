@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { createClient } from '@/utils/supabase/client';
-import { ArrowDownUp, Loader2, ArrowRight, Info } from 'lucide-react';
+import { ArrowDownUp, Loader2, ArrowRight } from 'lucide-react';
 import RouteResultCard from '@/components/RouteResults/RouteResultCard';
 import styles from './search.module.css';
 
@@ -45,64 +44,48 @@ export default function SearchPageClient({ featuredRoutes }: { featuredRoutes: R
     const [results, setResults] = useState<RouteData[]>([]);
     const [expandedRouteId, setExpandedRouteId] = useState<string | null>(null);
     
-    const [isDataLoaded, setIsDataLoaded] = useState(true);
-
-    const supabase = createClient();
     const searchParams = useSearchParams();
 
-    // Auto-search on mount if params are present
-    useEffect(() => {
-        const from = searchParams.get('from');
-        const to = searchParams.get('to');
-        if (from) setFromInput(from);
-        if (to) setToInput(to);
-        
-        if (from || to) {
-            performSearch(from || '', to || '');
-        }
-    }, [searchParams]);
-
-    const handleSwap = () => {
-        const temp = fromInput;
-        setFromInput(toInput);
-        setToInput(temp);
-    };
-
-    const performSearch = async (start: string, dest: string) => {
+    const performSearch = useCallback(async (start: string, dest: string) => {
         const cleanFrom = start.trim();
         const cleanTo = dest.trim();
-        
-        if (!cleanFrom && !cleanTo) {
-            setHasSearched(false);
-            return;
-        }
 
         setIsSearching(true);
         setHasSearched(true);
 
         try {
-            let query = supabase.from('routes').select('*').eq('status', 'approved');
+            const params = new URLSearchParams();
+            if (cleanFrom) params.set('from', cleanFrom);
+            if (cleanTo) params.set('to', cleanTo);
 
-            if (cleanFrom && cleanTo) {
-                query = query
-                    .ilike('origin', `%${cleanFrom}%`)
-                    .ilike('destination', `%${cleanTo}%`);
-            } else if (cleanFrom) {
-                query = query.ilike('origin', `%${cleanFrom}%`);
-            } else if (cleanTo) {
-                query = query.ilike('destination', `%${cleanTo}%`);
-            }
-
-            const { data, error } = await query.order('name', { ascending: true }).limit(50);
-            
-            if (error) throw error;
-            setResults(data || []);
+            const res = await fetch(`/api/routes/search?${params.toString()}`);
+            if (!res.ok) throw new Error('Search request failed');
+            const payload = await res.json();
+            setResults(payload.routes || []);
         } catch (err) {
             console.error('Search failed:', err);
             setResults([]);
         } finally {
             setIsSearching(false);
         }
+    }, []);
+
+    // Auto-search on mount if query params are present (supports both from/to and start_location/destination)
+    useEffect(() => {
+        const from = searchParams.get('from') || searchParams.get('start_location') || '';
+        const to = searchParams.get('to') || searchParams.get('destination') || '';
+        if (from) setFromInput(from);
+        if (to) setToInput(to);
+
+        if (from || to) {
+            performSearch(from, to);
+        }
+    }, [searchParams, performSearch]);
+
+    const handleSwap = () => {
+        const temp = fromInput;
+        setFromInput(toInput);
+        setToInput(temp);
     };
 
     const handleSearchClick = () => {
@@ -216,7 +199,6 @@ export default function SearchPageClient({ featuredRoutes }: { featuredRoutes: R
                 
                 {/* SECTION 1 - HEADER */}
                 <header className={styles.headerSection}>
-                    <span className={styles.subLabel}>ROUTE INTELLIGENCE</span>
                     <h1 className={styles.pageTitle}>Find your <span className={styles.goldText}>route</span></h1>
                 </header>
 
