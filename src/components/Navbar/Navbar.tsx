@@ -5,9 +5,14 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { createClient } from '@/utils/supabase/client';
 import {
-    Menu, X,
-    LogOut, Shield, User, ChevronDown,
-    Sun, Moon
+    Menu,
+    X,
+    LogOut,
+    Shield,
+    User,
+    ChevronDown,
+    Sun,
+    Moon,
 } from 'lucide-react';
 import styles from './Navbar.module.css';
 
@@ -25,6 +30,8 @@ export default function Navbar() {
     const [theme, setTheme] = useState<'light' | 'dark'>('light');
     const [user, setUser] = useState<any>(null);
     const [profile, setProfile] = useState<any>(null);
+    const [avatarFailed, setAvatarFailed] = useState(false);
+
     const router = useRouter();
     const pathname = usePathname();
     const supabase = createClient();
@@ -32,29 +39,32 @@ export default function Navbar() {
     const navbarRef = useRef<HTMLElement>(null);
 
     useEffect(() => {
-        // Sync theme with document class
+        setIsMobileMenuOpen(false);
+        setIsAvatarDropdownOpen(false);
+    }, [pathname]);
+
+    useEffect(() => {
         const currentTheme = document.documentElement.classList.contains('dark-mode') ? 'dark' : 'light';
         setTheme(currentTheme);
 
-        const handleScroll = () => setIsScrolled(window.scrollY > 10);
+        const handleScroll = () => setIsScrolled(window.scrollY > 8);
         window.addEventListener('scroll', handleScroll, { passive: true });
 
-        // Auth initialization
         const loadInitialData = async () => {
-            // 1. Check for locally cached session immediately
             const { data: { session } } = await supabase.auth.getSession();
             const currentUser = session?.user ?? null;
             if (currentUser) {
                 setUser(currentUser);
-                // Also fetch profile
                 const { data: userProfile } = await supabase
                     .from('profiles')
                     .select('is_admin, role, full_name, is_premium, avatar_url')
                     .eq('id', currentUser.id)
                     .maybeSingle();
-                if (userProfile) setProfile(userProfile);
-                
-                // 2. Re-validate on network (secure)
+                if (userProfile) {
+                    setProfile(userProfile);
+                    setAvatarFailed(false);
+                }
+
                 const { data: { user: authUser } } = await supabase.auth.getUser();
                 if (authUser) setUser(authUser);
             }
@@ -64,7 +74,7 @@ export default function Navbar() {
         const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event: any, session: any) => {
             const currentUser = session?.user ?? null;
             setUser(currentUser);
-            
+
             if (currentUser) {
                 const { data: userProfile } = await supabase
                     .from('profiles')
@@ -72,6 +82,7 @@ export default function Navbar() {
                     .eq('id', currentUser.id)
                     .maybeSingle();
                 setProfile(userProfile);
+                setAvatarFailed(false);
                 if (_event === 'SIGNED_IN') router.refresh();
             } else {
                 setProfile(null);
@@ -90,11 +101,21 @@ export default function Navbar() {
                 setIsMobileMenuOpen(false);
             }
         };
+
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                setIsAvatarDropdownOpen(false);
+                setIsMobileMenuOpen(false);
+            }
+        };
+
         document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('keydown', handleKeyDown);
 
         return () => {
             window.removeEventListener('scroll', handleScroll);
             document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleKeyDown);
             subscription.unsubscribe();
         };
     }, []);
@@ -112,7 +133,7 @@ export default function Navbar() {
     const toggleTheme = () => {
         const newTheme = theme === 'dark' ? 'light' : 'dark';
         setTheme(newTheme);
-        
+
         if (newTheme === 'dark') {
             document.documentElement.classList.add('dark-mode');
             document.documentElement.classList.remove('light-mode');
@@ -125,88 +146,109 @@ export default function Navbar() {
     };
 
     const isActive = (href: string) => pathname === href || pathname?.startsWith(href + '/');
+    const isAdminUser = !!profile?.is_admin || profile?.role === 'admin' || profile?.role === 'superadmin';
 
     const getInitials = () => {
-        if (profile?.full_name) return profile.full_name.charAt(0).toUpperCase();
+        if (profile?.full_name) {
+            return profile.full_name
+                .split(' ')
+                .filter(Boolean)
+                .map((w: string) => w[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase();
+        }
         return user?.email?.charAt(0).toUpperCase() ?? 'U';
     };
 
     return (
-        <nav className={`${styles.navbar} ${isScrolled ? styles.scrolled : ''}`} ref={navbarRef}>
+        <header className={`${styles.navbar} ${isScrolled ? styles.scrolled : ''}`} ref={navbarRef}>
             <div className={styles.navContainer}>
-                {/* Logo */}
-                <Link href="/" className={styles.logo}>
+                {/* Left: Brand Logo */}
+                <Link href="/" className={styles.logo} aria-label="Drop Along Logistics home">
                     <img
                         src="/dal-logo-dark.png"
                         alt="Drop Along Logistics"
-                        height={34}
-                        style={{ height: '34px', width: 'auto' }}
+                        height={30}
                         className="logo-for-light"
                     />
                     <img
                         src="/dal-logo-light.png"
                         alt="Drop Along Logistics"
-                        height={34}
-                        style={{ height: '34px', width: 'auto' }}
+                        height={30}
                         className="logo-for-dark"
                     />
                 </Link>
 
-                {/* Desktop Nav */}
-                <div className={styles.desktopNav}>
+                {/* Center: Desktop Navigation */}
+                <nav className={styles.desktopNav} aria-label="Primary navigation">
                     {NAV_LINKS.map(({ href, label }) => (
                         <Link
                             key={href}
                             href={href}
                             className={`${styles.navLink} ${isActive(href) ? styles.navLinkActive : ''}`}
+                            aria-current={isActive(href) ? 'page' : undefined}
                         >
                             {label}
                         </Link>
                     ))}
-                    {profile?.is_admin && (
+                    {isAdminUser && (
                         <Link
                             href="/admin"
                             className={`${styles.navLink} ${styles.adminLink} ${isActive('/admin') ? styles.navLinkActive : ''}`}
                         >
-                            <Shield size={15} style={{ marginRight: '6px' }} />
-                            Admin
+                            <Shield size={14} aria-hidden="true" />
+                            <span>Admin</span>
                         </Link>
                     )}
-                </div>
+                </nav>
 
-                {/* Actions */}
+                {/* Right: Actions */}
                 <div className={styles.actions}>
-                    {/* Go Premium */}
                     <Link href="/premium" className={`${styles.goPremiumBtn} ${styles.desktopOnly}`}>
                         Go Premium
                     </Link>
 
-                    {/* Theme Toggle */}
-                    <button 
-                        className={styles.themeToggleBtn} 
+                    <button
+                        type="button"
+                        className={styles.themeToggleBtn}
                         onClick={toggleTheme}
-                        aria-label="Toggle Theme"
+                        aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                        title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
                     >
-                        {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+                        {theme === 'dark' ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
                     </button>
 
                     {user ? (
                         <div className={`${styles.avatarWrap} ${styles.desktopOnly}`} ref={dropdownRef}>
                             <button
+                                type="button"
                                 className={styles.avatarBtn}
-                                onClick={() => setIsAvatarDropdownOpen(p => !p)}
-                                aria-label="User menu"
+                                onClick={() => setIsAvatarDropdownOpen((p) => !p)}
+                                aria-label="Account menu"
+                                aria-expanded={isAvatarDropdownOpen}
                             >
-                                {profile?.avatar_url ? (
-                                    <img src={profile.avatar_url} alt="Avatar" className={styles.avatarImg} />
-                                ) : (
-                                    <span className={styles.avatarInitials}>{getInitials()}</span>
-                                )}
-                                <ChevronDown size={14} className={`${styles.chevron} ${isAvatarDropdownOpen ? styles.chevronOpen : ''}`} />
+                                <span className={styles.avatarCircle}>
+                                    {profile?.avatar_url && !avatarFailed ? (
+                                        <img
+                                            src={profile.avatar_url}
+                                            alt={profile?.full_name || 'User'}
+                                            className={styles.avatarImg}
+                                            onError={() => setAvatarFailed(true)}
+                                        />
+                                    ) : (
+                                        <span className={styles.avatarInitials}>{getInitials()}</span>
+                                    )}
+                                </span>
+                                <ChevronDown
+                                    size={14}
+                                    aria-hidden="true"
+                                    className={`${styles.chevron} ${isAvatarDropdownOpen ? styles.chevronOpen : ''}`}
+                                />
                             </button>
 
                             {isAvatarDropdownOpen && (
-                                <div className={styles.dropdown}>
+                                <div className={styles.dropdown} role="menu">
                                     <div className={styles.dropdownHeader}>
                                         <span className={styles.dropdownName}>
                                             {profile?.full_name || user.email?.split('@')[0]}
@@ -214,12 +256,32 @@ export default function Navbar() {
                                         <span className={styles.dropdownEmail}>{user.email}</span>
                                     </div>
                                     <div className={styles.dropdownDivider} />
-                                    <Link href="/profile" className={styles.dropdownItem} onClick={() => setIsAvatarDropdownOpen(false)}>
-                                        <User size={15} /> Profile
+                                    <Link
+                                        href="/profile"
+                                        className={styles.dropdownItem}
+                                        role="menuitem"
+                                        onClick={() => setIsAvatarDropdownOpen(false)}
+                                    >
+                                        <User size={15} aria-hidden="true" /> Profile
                                     </Link>
+                                    {isAdminUser && (
+                                        <Link
+                                            href="/admin"
+                                            className={styles.dropdownItem}
+                                            role="menuitem"
+                                            onClick={() => setIsAvatarDropdownOpen(false)}
+                                        >
+                                            <Shield size={15} aria-hidden="true" /> Admin Console
+                                        </Link>
+                                    )}
                                     <div className={styles.dropdownDivider} />
-                                    <button className={`${styles.dropdownItem} ${styles.dropdownSignOut}`} onClick={handleSignOut}>
-                                        <LogOut size={15} /> Sign Out
+                                    <button
+                                        type="button"
+                                        className={`${styles.dropdownItem} ${styles.dropdownSignOut}`}
+                                        role="menuitem"
+                                        onClick={handleSignOut}
+                                    >
+                                        <LogOut size={15} aria-hidden="true" /> Sign Out
                                     </button>
                                 </div>
                             )}
@@ -230,20 +292,22 @@ export default function Navbar() {
                         </Link>
                     )}
 
-                    {/* Mobile Hamburger Menu Button */}
+                    {/* Mobile Menu Trigger */}
                     <button
-                        className={`${styles.unifiedMenuBtn} ${styles.mobileOnly}`}
-                        onClick={() => setIsMobileMenuOpen(p => !p)}
-                        aria-label="Mobile Menu"
+                        type="button"
+                        className={`${styles.mobileMenuBtn} ${styles.mobileOnly}`}
+                        onClick={() => setIsMobileMenuOpen((p) => !p)}
+                        aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                        aria-expanded={isMobileMenuOpen}
                     >
-                        {isMobileMenuOpen ? <X size={26} /> : <Menu size={26} />}
+                        {isMobileMenuOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
                     </button>
                 </div>
             </div>
 
-            {/* Mobile Dropdown Panel */}
+            {/* Mobile & Tablet Drawer Panel */}
             <div className={`${styles.mobileDropdown} ${isMobileMenuOpen ? styles.mobileDropdownOpen : ''}`}>
-                <div className={styles.dropdownLinksGroup}>
+                <nav className={styles.dropdownLinksGroup} aria-label="Mobile navigation">
                     {NAV_LINKS.map(({ href, label }) => (
                         <Link
                             key={href}
@@ -254,7 +318,18 @@ export default function Navbar() {
                             {label}
                         </Link>
                     ))}
+                    {isAdminUser && (
+                        <Link
+                            href="/admin"
+                            className={`${styles.mobileNavLink} ${isActive('/admin') ? styles.mobileNavLinkActive : ''}`}
+                            onClick={() => setIsMobileMenuOpen(false)}
+                        >
+                            <Shield size={16} aria-hidden="true" /> Admin Console
+                        </Link>
+                    )}
+
                     <div className={styles.dividerLine} />
+
                     {user ? (
                         <>
                             <Link href="/profile" className={styles.mobileNavLink} onClick={() => setIsMobileMenuOpen(false)}>
@@ -263,26 +338,26 @@ export default function Navbar() {
                             <Link href="/premium" className={styles.mobileNavLink} onClick={() => setIsMobileMenuOpen(false)}>
                                 Go Premium
                             </Link>
-                            <button className={`${styles.mobileNavLink} ${styles.mobileSignOutLink}`} onClick={handleSignOut}>
+                            <button
+                                type="button"
+                                className={`${styles.mobileNavLink} ${styles.mobileSignOutLink}`}
+                                onClick={handleSignOut}
+                            >
                                 Sign Out
                             </button>
                         </>
                     ) : (
-                        <Link href="/login" className={styles.mobileNavLink} onClick={() => setIsMobileMenuOpen(false)}>
-                            Sign In
-                        </Link>
-                    )}
-                    
-                    <div className={styles.dividerLine} />
-                    
-                    <button className={styles.mobileNavLink} onClick={() => { toggleTheme(); setIsMobileMenuOpen(false); }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-                            <span>Switch to {theme === 'dark' ? 'Light' : 'Dark'} Mode</span>
+                        <div className={styles.mobileAuthRow}>
+                            <Link href="/login" className={styles.signInBtn} onClick={() => setIsMobileMenuOpen(false)}>
+                                Sign In
+                            </Link>
+                            <Link href="/premium" className={styles.goPremiumBtn} onClick={() => setIsMobileMenuOpen(false)}>
+                                Go Premium
+                            </Link>
                         </div>
-                    </button>
-                </div>
+                    )}
+                </nav>
             </div>
-        </nav>
+        </header>
     );
 }

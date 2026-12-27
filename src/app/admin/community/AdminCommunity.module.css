@@ -579,3 +579,19 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* ─── Editorial Light-First Precision Overhaul ─── */
+.title {
+    font-family: var(--font-display);
+    color: var(--text-primary);
+    letter-spacing: -0.025em;
+    font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+}
+
+.compCard {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card-bg);
+    box-shadow: var(--shadow-sm);
+}

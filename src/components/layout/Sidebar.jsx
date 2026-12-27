@@ -6,11 +6,31 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { createClient } from '@/utils/supabase/client';
 import {
-    Home, Map, Package, Star, Settings, LayoutDashboard,
-    Briefcase, DollarSign, Clock, CheckSquare, TrendingUp,
-    Users, AlertTriangle, Shield, Building, ShoppingCart,
-    BarChart2, Megaphone, Coins, UserCheck, Globe,
-    Navigation, LogOut, Zap, SlidersHorizontal, FileText, X
+    Home,
+    Map,
+    Package,
+    Star,
+    Settings,
+    LayoutDashboard,
+    Briefcase,
+    DollarSign,
+    TrendingUp,
+    Users,
+    AlertTriangle,
+    Shield,
+    Building,
+    ShoppingCart,
+    BarChart2,
+    Megaphone,
+    UserCheck,
+    Globe,
+    LogOut,
+    Zap,
+    SlidersHorizontal,
+    FileText,
+    X,
+    Upload,
+    List,
 } from 'lucide-react';
 import Badge from '@/components/UI/Badge';
 import styles from './Sidebar.module.css';
@@ -50,21 +70,25 @@ const NAV_BY_ROLE = {
     ],
     admin: [
         { href: '/admin', label: 'Overview', icon: LayoutDashboard },
-        { href: '/admin/routes', label: 'Routes', icon: Map },
+        { href: '/admin/routes', label: 'Route Approvals', icon: Map },
+        { href: '/admin/all-routes', label: 'All Routes', icon: List },
         { href: '/admin/alerts', label: 'Alerts', icon: AlertTriangle },
         { href: '/admin/users', label: 'Users', icon: Users },
         { href: '/admin/businesses', label: 'Businesses', icon: Building },
-        { href: '/admin/riders', label: 'Riders', icon: UserCheck },
+        { href: '/admin/riders', label: 'Fleet & Riders', icon: UserCheck },
         { href: '/admin/community', label: 'Community', icon: Globe },
+        { href: '/admin/import', label: 'Import Data', icon: Upload },
     ],
     superadmin: [
         { href: '/admin', label: 'Overview', icon: LayoutDashboard },
-        { href: '/admin/routes', label: 'Routes', icon: Map },
+        { href: '/admin/routes', label: 'Route Approvals', icon: Map },
+        { href: '/admin/all-routes', label: 'All Routes', icon: List },
         { href: '/admin/alerts', label: 'Alerts', icon: AlertTriangle },
         { href: '/admin/users', label: 'Users', icon: Users },
         { href: '/admin/businesses', label: 'Businesses', icon: Building },
-        { href: '/admin/riders', label: 'Riders', icon: UserCheck },
+        { href: '/admin/riders', label: 'Fleet & Riders', icon: UserCheck },
         { href: '/admin/community', label: 'Community', icon: Globe },
+        { href: '/admin/import', label: 'Import Data', icon: Upload },
         { href: '/superadmin/roles', label: 'Roles', icon: Shield },
         { href: '/superadmin/settings', label: 'Platform Settings', icon: SlidersHorizontal },
         { href: '/superadmin/financials', label: 'Financials', icon: DollarSign },
@@ -96,6 +120,7 @@ const ROLE_LABELS = {
 export default function Sidebar({ isOpen, onClose }) {
     const [user, setUser] = useState(null);
     const [profile, setProfile] = useState(null);
+    const [avatarFailed, setAvatarFailed] = useState(false);
     const pathname = usePathname();
     const router = useRouter();
     const supabase = createClient();
@@ -109,7 +134,7 @@ export default function Sidebar({ isOpen, onClose }) {
                     .from('profiles')
                     .select('full_name, role, is_admin, points, avatar_url')
                     .eq('id', u.id)
-                    .single();
+                    .maybeSingle();
                 setProfile(p);
             }
         };
@@ -122,85 +147,126 @@ export default function Sidebar({ isOpen, onClose }) {
         router.refresh();
     };
 
-    // Determine effective role
     const role = profile?.is_admin
-        ? (profile?.role === 'superadmin' ? 'superadmin' : 'admin')
-        : (profile?.role || 'user');
+        ? profile?.role === 'superadmin'
+            ? 'superadmin'
+            : 'admin'
+        : profile?.role || 'user';
 
     const navItems = NAV_BY_ROLE[role] || NAV_BY_ROLE.user;
 
-    const isActive = (href) => pathname === href || (href !== '/admin' && href !== '/dashboard' && href !== '/business' && pathname?.startsWith(href));
+    const isActive = (href) => {
+        if (href === '/admin' || href === '/dashboard' || href === '/business' || href === '/rider' || href === '/driver' || href === '/errand') {
+            return pathname === href;
+        }
+        return pathname === href || pathname?.startsWith(`${href}/`);
+    };
 
     const getInitials = () => {
-        if (profile?.full_name) return profile.full_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        if (profile?.full_name) {
+            return profile.full_name
+                .split(' ')
+                .filter(Boolean)
+                .map((w) => w[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase();
+        }
         return user?.email?.charAt(0).toUpperCase() ?? 'U';
     };
 
     return (
         <>
-            {isOpen && <div className={styles.overlay} onClick={onClose} />}
-            <aside className={`${styles.sidebar} ${isOpen ? styles.sidebarOpen : ''}`}>
-                {/* Logo */}
+            {isOpen && <div className={styles.overlay} onClick={onClose} aria-hidden="true" />}
+
+            <aside
+                className={`${styles.sidebar} ${isOpen ? styles.sidebarOpen : ''}`}
+                aria-label="Workspace navigation"
+            >
+                {/* Brand Header */}
                 <div className={styles.sidebarLogo}>
-                    <Link href="/">
+                    <Link href={navItems[0]?.href || '/'} className={styles.brandLink}>
                         <Image
                             src="/dal-logo-dark.png"
-                            alt="DAL"
-                            height={36}
-                            width={36}
+                            alt="Drop Along Logistics"
+                            height={26}
+                            width={44}
+                            style={{ height: '26px', width: 'auto' }}
                             className="logo-for-light"
-                            style={{ objectFit: 'contain', paddingBottom: '16px' }}
                         />
                         <Image
                             src="/dal-logo-light.png"
-                            alt="DAL"
-                            height={36}
-                            width={36}
+                            alt="Drop Along Logistics"
+                            height={26}
+                            width={44}
+                            style={{ height: '26px', width: 'auto' }}
                             className="logo-for-dark"
-                            style={{ objectFit: 'contain', paddingBottom: '16px' }}
                         />
+                        <span className={styles.workspaceTag}>{ROLE_LABELS[role] || 'Portal'}</span>
                     </Link>
-                    <button className={styles.mobileCloseBtn} onClick={onClose}>
-                        <X size={20} />
+                    <button
+                        type="button"
+                        className={styles.mobileCloseBtn}
+                        onClick={onClose}
+                        aria-label="Close navigation menu"
+                    >
+                        <X size={18} aria-hidden="true" />
                     </button>
                 </div>
 
-            {/* Navigation */}
-            <nav className={styles.sidebarNav}>
-                {navItems.map(({ href, label, icon: Icon }) => (
-                    <Link
-                        key={href}
-                        href={href}
-                        className={`${styles.sidebarItem} ${isActive(href) ? styles.sidebarItemActive : ''}`}
-                    >
-                        <Icon size={18} className={styles.sidebarIcon} />
-                        <span>{label}</span>
-                    </Link>
-                ))}
-            </nav>
+                {/* Navigation Links */}
+                <nav className={styles.sidebarNav}>
+                    {navItems.map(({ href, label, icon: Icon }) => {
+                        const active = isActive(href);
+                        return (
+                            <Link
+                                key={href}
+                                href={href}
+                                className={`${styles.sidebarItem} ${active ? styles.sidebarItemActive : ''}`}
+                                aria-current={active ? 'page' : undefined}
+                            >
+                                <Icon size={17} className={styles.sidebarIcon} aria-hidden="true" />
+                                <span>{label}</span>
+                            </Link>
+                        );
+                    })}
+                </nav>
 
-            {/* User info card */}
-            <div className={styles.userCard}>
-                <div className={styles.userAvatar}>
-                    {profile?.avatar_url ? (
-                        <img src={profile.avatar_url} alt="Avatar" className={styles.userAvatarImg} />
-                    ) : (
-                        <span className={styles.userAvatarInitials}>{getInitials()}</span>
-                    )}
+                {/* User Footer Card */}
+                <div className={styles.userCard}>
+                    <Link href="/profile" className={styles.userLink}>
+                        <div className={styles.userAvatar}>
+                            {profile?.avatar_url && !avatarFailed ? (
+                                <img
+                                    src={profile.avatar_url}
+                                    alt={profile?.full_name || 'User'}
+                                    className={styles.userAvatarImg}
+                                    onError={() => setAvatarFailed(true)}
+                                />
+                            ) : (
+                                <span className={styles.userAvatarInitials}>{getInitials()}</span>
+                            )}
+                        </div>
+                        <div className={styles.userInfo}>
+                            <span className={styles.userName}>
+                                {profile?.full_name || user?.email?.split('@')[0] || 'Member'}
+                            </span>
+                            <Badge variant={ROLE_BADGE_VARIANT[role] || 'grey'}>
+                                {ROLE_LABELS[role] || role}
+                            </Badge>
+                        </div>
+                    </Link>
+                    <button
+                        type="button"
+                        className={styles.logoutBtn}
+                        onClick={handleSignOut}
+                        aria-label="Sign out"
+                        title="Sign out"
+                    >
+                        <LogOut size={16} aria-hidden="true" />
+                    </button>
                 </div>
-                <div className={styles.userInfo}>
-                    <span className={styles.userName}>
-                        {profile?.full_name || user?.email?.split('@')[0] || 'User'}
-                    </span>
-                    <Badge variant={ROLE_BADGE_VARIANT[role] || 'grey'}>
-                        {ROLE_LABELS[role] || role}
-                    </Badge>
-                </div>
-                <button className={styles.logoutBtn} onClick={handleSignOut} aria-label="Sign out">
-                    <LogOut size={16} />
-                </button>
-            </div>
-        </aside>
-    </>
+            </aside>
+        </>
     );
 }

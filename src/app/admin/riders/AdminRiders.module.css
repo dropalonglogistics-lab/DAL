@@ -610,3 +610,40 @@
         max-width: 100%;
     }
 }
+
+
+/* ─── Editorial Light-First Precision Overhaul ─── */
+.title {
+    font-family: var(--font-display);
+    color: var(--text-primary);
+    letter-spacing: -0.025em;
+    font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+}
+
+.tableWrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card-bg);
+    box-shadow: var(--shadow-sm);
+}
+
+.table th {
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.table td {
+    font-variant-numeric: tabular-nums;
+}
+
+.drawer {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card-bg);
+    box-shadow: var(--shadow-md);
+}

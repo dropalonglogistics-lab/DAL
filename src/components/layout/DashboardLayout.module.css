@@ -1,13 +1,10 @@
-.layoutWrapper {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
+/* Unified Single-Nav Dashboard & Admin Shell */
 
 .dashboardRoot {
     display: flex;
-    flex: 1;
+    min-height: 100vh;
     background: var(--background);
+    color: var(--text-primary);
 }
 
 .dashboardMain {
@@ -15,140 +12,188 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    overflow: hidden;
 }
 
-/* Top bar (Sub-header) */
+/* Single Slim 60px Top Utility Bar */
 .topBar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 28px;
-    height: 56px;
+    gap: 16px;
+    padding: 0 clamp(16px, 3vw, 28px);
+    height: 60px;
     border-bottom: 1px solid var(--border);
-    background: var(--card-bg);
-    flex-shrink: 0;
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     position: sticky;
-    top: 64px; /* Sticks below Navbar (64px) */
-    z-index: 10;
+    top: 0;
+    z-index: 30;
+    flex-shrink: 0;
 }
 
 .topBarLeft {
     display: flex;
     align-items: center;
     gap: 12px;
+    min-width: 0;
 }
 
 .mobileMenuBtn {
     display: none;
-    background: none;
-    border: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--card-bg);
     color: var(--text-primary);
     cursor: pointer;
-    padding: 6px;
-    border-radius: var(--radius-md);
+    flex-shrink: 0;
+    transition: transform 140ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
 }
 
-.mobileMenuBtn:hover {
-    background: var(--glass-overlay-hover);
+.mobileMenuBtn:active {
+    transform: scale(0.95);
 }
 
 /* Breadcrumb */
 .breadcrumb {
     display: flex;
     align-items: center;
-    gap: 0;
-    font-size: 0.8rem;
+    font-size: 0.84rem;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
 }
 
 .breadcrumbGroup {
-    display: flex;
+    display: inline-flex;
     align-items: center;
+    min-width: 0;
 }
 
 .breadcrumbItem {
     color: var(--text-secondary);
     text-decoration: none;
     font-weight: 500;
-    transition: color var(--transition-fast);
+    transition: color 150ms var(--ease-out);
 }
 
-.breadcrumbItem:hover {
-    color: var(--text-primary);
+@media (hover: hover) and (pointer: fine) {
+    .breadcrumbItem:hover {
+        color: var(--text-primary);
+    }
 }
 
 .breadcrumbSep {
-    color: var(--border);
-    margin: 0 4px;
+    color: var(--text-muted);
+    margin: 0 6px;
+    flex-shrink: 0;
 }
 
 .breadcrumbCurrent {
     color: var(--text-primary);
     font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-/* Top bar actions */
+/* Top Bar Right Actions */
 .topBarActions {
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-shrink: 0;
 }
 
-.bellBtn {
-    position: relative;
-    background: none;
-    border: none;
+.viewSiteBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 140ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .viewSiteBtn:hover {
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+        background: var(--surface-subtle);
+    }
+}
+
+.viewSiteBtn:active {
+    transform: scale(0.97);
+}
+
+.iconBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--card-bg);
     color: var(--text-secondary);
     cursor: pointer;
-    padding: 8px;
-    border-radius: var(--radius-md);
-    display: flex;
-    transition: color var(--transition-fast), background var(--transition-fast);
+    transition: transform 140ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
 }
 
-.bellBtn:hover {
-    color: var(--text-primary);
-    background: var(--glass-overlay-hover);
+@media (hover: hover) and (pointer: fine) {
+    .iconBtn:hover {
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+        background: var(--surface-subtle);
+    }
 }
 
-.bellDot {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--brand-gold);
-    border: 1.5px solid var(--card-bg);
+.iconBtn:active {
+    transform: scale(0.95);
 }
 
-/* Dashboard content */
+/* Main Content Area */
 .dashboardContent {
     flex: 1;
-    padding: 28px;
-    overflow-y: auto;
-    overflow-x: hidden;
+    padding: clamp(20px, 3vw, 32px) clamp(16px, 3vw, 32px) 48px;
+    min-width: 0;
 }
 
-@media (max-width: 768px) {
-    .dashboardContent {
-        padding: 16px;
-    }
-    
+/* Tablet & Mobile */
+@media (max-width: 1024px) {
     .mobileMenuBtn {
-        display: flex;
+        display: inline-flex;
     }
 }
 
-/* Make tables visually clear and force scrolling gracefully */
+@media (max-width: 640px) {
+    .viewSiteBtn span {
+        display: none;
+    }
+
+    .viewSiteBtn {
+        padding: 8px;
+    }
+}
+
+/* Table scroll safety */
 :global(table) {
     width: 100%;
 }
 
-:global(.table-responsive), 
+:global(.table-responsive),
 :global([data-table-wrapper="true"]),
 .dashboardContent > :global(div:has(table)) {
     width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-}
+}
