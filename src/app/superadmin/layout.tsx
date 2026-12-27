@@ -20,7 +20,7 @@ export default async function SuperAdminLayout({
     const userIsSuperAdmin = await isSuperAdmin();
 
     if (!userIsSuperAdmin) {
-        redirect('/dashboard'); // Standard admin or user is redirected away
+        redirect('/profile'); // Standard admin or user is redirected away
     }
 
     return (

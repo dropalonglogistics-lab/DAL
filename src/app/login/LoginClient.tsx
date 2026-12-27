@@ -243,7 +243,7 @@ export default function LoginClient() {
                         onClick={async () => {
                             await supabase.auth.signInWithOAuth({
                                 provider: 'google',
-                                options: { redirectTo: 'https://dal-three.vercel.app/auth/callback' }
+                                options: { redirectTo: `${window.location.origin}/auth/callback` }
                             });
                         }}
                     >

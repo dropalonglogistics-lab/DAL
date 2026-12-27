@@ -192,7 +192,7 @@ export default function LoginForm() {
                         />
                         <span style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.5)' }}>Remember me</span>
                     </label>
-                    <Link href="/auth/forgot-password" className={styles.formLink} style={{ fontSize: '0.82rem', marginLeft: 0 }}>
+                    <Link href="/forgot-password" className={styles.formLink} style={{ fontSize: '0.82rem', marginLeft: 0 }}>
                         Forgot password?
                     </Link>
                 </div>

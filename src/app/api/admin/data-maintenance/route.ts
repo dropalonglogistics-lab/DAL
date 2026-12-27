@@ -1,9 +1,13 @@
 import { createClient } from '@/utils/supabase/server';
+import { requireAdmin } from '@/utils/api-helpers';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+    const auth = await requireAdmin();
+    if (!auth.ok) return auth.response;
+
     const supabase = await createClient();
 
     try {

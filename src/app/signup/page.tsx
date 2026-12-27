@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Map, Bike, ShoppingBag, Check } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
@@ -26,7 +27,7 @@ export default function SignupPage() {
         async function checkUser() {
             const { data: { user } } = await supabase.auth.getUser();
             if (user) {
-                router.push('/dashboard');
+                router.replace('/profile');
             } else {
                 setCheckingAuth(false);
             }
@@ -257,7 +258,7 @@ export default function SignupPage() {
 
                 <div className={styles.footerNote}>
                     Already have an account?{' '}
-                    <a href="/login" className={styles.link}>Sign in</a>
+                    <Link href="/login" className={styles.link}>Sign in</Link>
                 </div>
             </div>
         </AuthLayout>

@@ -1,9 +1,13 @@
 import { createClient } from '@/utils/supabase/server'
-import { redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 
 export const dynamic = 'force-dynamic'
 
 export default async function SetupAdminPage() {
+    if (process.env.ENABLE_ADMIN_SETUP !== 'true') {
+        notFound()
+    }
+
     const supabase = await createClient()
     const { data } = await supabase.auth.getUser()
     const user = data?.user

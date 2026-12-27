@@ -24,15 +24,20 @@ export async function login(formData: FormData) {
     return { success: true }
 }
 
+const ALLOWED_PUBLIC_ROLES = new Set(['user', 'rider', 'errand_worker', 'driver'])
+
 export async function signup(formData: FormData) {
     const supabase = await createClient()
+
+    const rawRole = (formData.get('role') as string) || 'user'
+    const safeRole = ALLOWED_PUBLIC_ROLES.has(rawRole) ? rawRole : 'user'
 
     const data = {
         email: formData.get('email') as string,
         password: formData.get('password') as string,
         full_name: formData.get('fullName') as string,
         phone: formData.get('phone') as string,
-        role: formData.get('role') as string,
+        role: safeRole,
     }
 
     const { data: authData, error } = await supabase.auth.signUp({
@@ -58,7 +63,8 @@ export async function signup(formData: FormData) {
             email: data.email,
             full_name: data.full_name,
             phone: data.phone,
-            role: data.role
+            role: data.role,
+            is_admin: false,
         }, { onConflict: 'id' })
     }
 

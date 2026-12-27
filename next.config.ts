@@ -8,7 +8,9 @@ const nextConfig: NextConfig = {
         return [
             { source: '/register', destination: '/signup', permanent: true },
             { source: '/auth/login', destination: '/login', permanent: true },
-            { source: '/auth/register', destination: '/signup', permanent: true }
+            { source: '/auth/register', destination: '/signup', permanent: true },
+            { source: '/auth/forgot-password', destination: '/forgot-password', permanent: true },
+            { source: '/auth/reset-password', destination: '/reset-password', permanent: true },
         ]
     }
 };
