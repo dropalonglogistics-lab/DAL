@@ -19,7 +19,7 @@ async function verifyAdminStatus() {
         .eq('id', user.id)
         .maybeSingle()
 
-    const isAdmin = !!(profile?.is_admin || profile?.role === 'admin')
+    const isAdmin = !!(profile?.is_admin || profile?.role === 'admin' || profile?.role === 'superadmin')
     return { isAdmin, user, profile }
 }
 

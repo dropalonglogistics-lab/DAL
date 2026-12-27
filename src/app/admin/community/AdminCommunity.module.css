@@ -553,3 +553,29 @@
     gap: 12px;
     background: rgba(0, 0, 0, 0.2);
 }
+
+
+/* ─── Emil Kowalski Interaction & Mobile Polish ─── */
+.header {
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.headerActions {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.container button:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+@media (max-width: 640px) {
+    .container {
+        padding: 4px 0;
+    }
+
+    .compMeta {
+        grid-template-columns: 1fr;
+    }
+}

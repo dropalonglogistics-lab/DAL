@@ -1,143 +1,224 @@
-import { createClient } from '@/utils/supabase/server'
-import styles from '../Admin.module.css'
-import { MapPin, Clock, MoreHorizontal, Edit, Trash2, CheckCircle, XCircle } from 'lucide-react'
-import { deleteRoute, updateRouteStatus } from '../actions'
-import Link from 'next/link'
+'use client';
 
-export const dynamic = 'force-dynamic'
+import { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
+import { createClient } from '@/utils/supabase/client';
+import { useSupabaseRealtime } from '@/hooks/useSupabaseRealtime';
+import AdminLivePill from '@/components/Admin/AdminLivePill';
+import styles from '../Admin.module.css';
+import { MapPin, Clock, Edit, Trash2, CheckCircle, XCircle, Search, Upload } from 'lucide-react';
+import toast from 'react-hot-toast';
 
-export default async function AllRoutesPage() {
-    const supabase = await createClient()
-    const { data: routes } = await supabase
-        .from('community_routes')
-        .select(`
-            *,
-            profiles(full_name, email)
-        `)
-        .order('created_at', { ascending: false })
+export default function AllRoutesPage() {
+    const [routes, setRoutes] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+    const [search, setSearch] = useState('');
+    const [statusFilter, setStatusFilter] = useState('all');
+    const [busyId, setBusyId] = useState<string | null>(null);
+    const supabase = createClient();
 
-    const getStatusStyle = (status: string) => {
-        switch (status) {
-            case 'approved':
-                return { background: 'rgba(34, 197, 94, 0.1)', color: 'var(--color-success)' }
-            case 'rejected':
-                return { background: 'rgba(239, 68, 68, 0.1)', color: 'var(--color-error)' }
-            case 'pending':
-            default:
-                return { background: 'rgba(245, 158, 11, 0.1)', color: 'var(--color-warning)' }
+    const fetchRoutes = useCallback(async () => {
+        setLoading(true);
+        try {
+            const { data, error } = await supabase
+                .from('routes')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(200);
+            if (error) throw error;
+            setRoutes(data || []);
+            setLastUpdated(new Date());
+        } catch (err: any) {
+            console.error('[AllRoutes] Fetch error:', err.message);
+        } finally {
+            setLoading(false);
         }
-    }
+    }, [supabase]);
 
-    async function handleDelete(formData: FormData) {
-        'use server'
-        await deleteRoute(formData)
-    }
+    useEffect(() => {
+        fetchRoutes();
+    }, [fetchRoutes]);
 
-    async function handleStatusUpdate(formData: FormData) {
-        'use server'
-        await updateRouteStatus(formData)
-    }
+    const realtimeStatus = useSupabaseRealtime({
+        channelName: 'admin-all-routes-live',
+        tables: ['routes'],
+        onEvent: fetchRoutes,
+    });
+
+    const handleStatus = async (id: string, status: 'approved' | 'rejected') => {
+        setBusyId(id);
+        const { error } = await supabase.from('routes').update({ status }).eq('id', id);
+        if (error) {
+            toast.error(error.message);
+        } else {
+            toast.success(`Route ${status}.`);
+            setRoutes((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)));
+        }
+        setBusyId(null);
+    };
+
+    const handleDelete = async (id: string) => {
+        if (!confirm('Delete this route permanently?')) return;
+        setBusyId(id);
+        const { error } = await supabase.from('routes').delete().eq('id', id);
+        if (error) {
+            toast.error(error.message);
+        } else {
+            toast.success('Route deleted.');
+            setRoutes((prev) => prev.filter((r) => r.id !== id));
+        }
+        setBusyId(null);
+    };
+
+    const filtered = routes.filter((r) => {
+        const status = r.status || 'approved';
+        if (statusFilter !== 'all' && status !== statusFilter) return false;
+        if (!search.trim()) return true;
+        const q = search.toLowerCase();
+        const hay = `${r.name || r.route_title || ''} ${r.origin || r.start_location || ''} ${r.destination || ''}`.toLowerCase();
+        return hay.includes(q);
+    });
 
     return (
-        <div className="animate-fade-in">
-            <h1 className={styles.title}>All Community Routes</h1>
-            <p className={styles.subtitle} style={{ marginBottom: '24px' }}>
-                View and manage the entire database of suggested routes regardless of their approval status.
-            </p>
+        <div className={styles.container}>
+            <div className={styles.header}>
+                <div className={styles.headerLeft}>
+                    <h1 className={styles.title}>All Routes Directory</h1>
+                    <p className={styles.subtitle}>
+                        Live view of all transit routes across approved, pending, and rejected statuses.
+                    </p>
+                </div>
+                <div className={styles.headerActions}>
+                    <Link href="/admin/import" className={styles.outlineBtn}>
+                        <Upload size={14} aria-hidden="true" />
+                        <span>Bulk Import</span>
+                    </Link>
+                    <AdminLivePill
+                        status={realtimeStatus}
+                        loading={loading}
+                        lastUpdated={lastUpdated}
+                        onRefresh={fetchRoutes}
+                    />
+                </div>
+            </div>
 
-            <div className={styles.grid}>
-                {(!routes || routes.length === 0) ? (
-                    <div className={styles.emptyState} style={{ gridColumn: '1 / -1', padding: '40px', background: 'var(--card-bg)' }}>
-                        <MoreHorizontal size={40} color="var(--text-secondary)" style={{ marginBottom: '16px' }} />
-                        <h3>No Routes Found</h3>
-                        <p>The community route database is currently empty.</p>
-                    </div>
-                ) : (
-                    routes.map((route) => {
-                        const statusStyle = getStatusStyle(route.status)
+            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+                <div style={{ position: 'relative', flex: '1 1 260px', maxWidth: '420px' }}>
+                    <Search size={15} aria-hidden="true" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+                    <input
+                        type="search"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Search by route name, origin, or destination..."
+                        style={{
+                            width: '100%',
+                            padding: '10px 14px 10px 36px',
+                            borderRadius: 'var(--radius-md)',
+                            border: '1px solid var(--input-border)',
+                            background: 'var(--input-bg)',
+                            color: 'var(--text-primary)',
+                            fontSize: '0.9rem',
+                        }}
+                    />
+                </div>
+                <select
+                    aria-label="Filter routes by status"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                >
+                    <option value="all">All Statuses ({routes.length})</option>
+                    <option value="approved">Approved</option>
+                    <option value="pending">Pending</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+            </div>
+
+            {loading && routes.length === 0 ? (
+                <div className={styles.grid}>
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                        <div key={i} className={styles.skeletonBlock} style={{ height: '190px' }} />
+                    ))}
+                </div>
+            ) : filtered.length === 0 ? (
+                <div className={styles.card}>
+                    <p className={styles.emptyState}>No routes match your current filter.</p>
+                </div>
+            ) : (
+                <div className={styles.grid}>
+                    {filtered.map((route) => {
+                        const origin = route.origin || route.start_location || 'Origin';
+                        const dest = route.destination || 'Destination';
+                        const title = route.name || route.route_title || `${origin} to ${dest}`;
+                        const fareMin = route.fare_min ?? route.fare_price_range_min;
+                        const duration = route.duration_minutes ?? route.estimated_travel_time_min;
+                        const status = route.status || 'approved';
 
                         return (
-                            <div key={route.id} className={styles.card} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                    <div>
-                                        <h3 style={{ margin: 0, color: 'var(--text-primary)', fontSize: '1.1rem' }}>{route.start_location} to {route.destination}</h3>
-                                        <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-                                            Suggested by: {route.profiles?.full_name || 'Unknown User'}
+                            <article key={route.id} className={styles.card} style={{ padding: '20px', gap: '14px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
+                                    <div style={{ minWidth: 0 }}>
+                                        <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>{title}</h3>
+                                        <p style={{ margin: '4px 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                                            {origin} → {dest}
                                         </p>
                                     </div>
-                                    <span className={styles.badge} style={statusStyle}>
-                                        {route.status ? route.status.charAt(0).toUpperCase() + route.status.slice(1) : 'Pending'}
+                                    <span className={`${styles.badge} ${styles[status] || ''}`}>{status}</span>
+                                </div>
+
+                                <div className="tabular-nums" style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', fontSize: '0.82rem', color: 'var(--text-secondary)', background: 'var(--surface-subtle)', padding: '10px 12px', borderRadius: 'var(--radius-md)' }}>
+                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                                        <MapPin size={13} aria-hidden="true" /> {route.vehicle_type_used || route.vehicle_type || 'Transit'}
                                     </span>
+                                    {duration ? (
+                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                                            <Clock size={13} aria-hidden="true" /> {duration} min
+                                        </span>
+                                    ) : null}
+                                    {fareMin ? <span>₦{Number(fareMin).toLocaleString()}</span> : null}
                                 </div>
 
-                                <div style={{ display: 'flex', gap: '16px', fontSize: '0.85rem', color: 'var(--text-secondary)', background: 'rgba(0,0,0,0.1)', padding: '12px', borderRadius: '8px' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                        <MapPin size={14} /> {route.vehicle_type_used || 'Various'}
-                                    </div>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                        <Clock size={14} /> {route.estimated_travel_time_min || '?'} mins
-                                    </div>
-                                    <div>
-                                        ₦{route.fare_price_range_min || route.fare_price_range_min || '?'}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <h4 style={{ fontSize: '0.85rem', margin: '0 0 8px', color: 'var(--text-primary)' }}>Stops ({route.stops_along_the_way?.length || 0})</h4>
-                                    <div style={{ maxHeight: '120px', overflowY: 'auto', paddingRight: '4px' }}>
-                                        {route.stops_along_the_way?.map((stop: any, idx: number) => (
-                                            <div key={idx} style={{ padding: '6px 0', borderBottom: '1px solid var(--border)', fontSize: '0.8rem' }}>
-                                                <strong>{stop.location}</strong> - <span>{stop.instruction}</span>
-                                                {stop.fare && <span style={{ marginLeft: '4px', color: 'var(--color-primary)' }}>(₦{stop.fare})</span>}
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 'auto', paddingTop: '16px', borderTop: '1px dashed var(--border)' }}>
-                                    Submitted on: {new Date(route.created_at).toLocaleDateString()}
-                                </div>
-
-                                {/* Quick Actions */}
-                                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '8px', paddingTop: '16px', borderTop: '1px dashed var(--border)' }}>
-
-                                    <Link href={`/admin/routes/${route.id}/edit`} className={styles.secondaryBtn} style={{ flex: '1', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '8px', fontSize: '0.85rem', textDecoration: 'none', background: 'var(--button-secondary-bg)', color: 'var(--text-primary)', borderRadius: '8px', fontWeight: '500', border: '1px solid var(--border)' }}>
-                                        <Edit size={14} /> Edit
+                                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: 'auto', paddingTop: '10px', borderTop: '1px solid var(--border)' }}>
+                                    <Link href={`/admin/routes/${route.id}/edit`} className={styles.outlineBtn}>
+                                        <Edit size={13} aria-hidden="true" /> Edit
                                     </Link>
-
-                                    {route.status !== 'approved' && (
-                                        <form action={handleStatusUpdate} style={{ flex: '1' }}>
-                                            <input type="hidden" name="routeId" value={route.id} />
-                                            <input type="hidden" name="status" value="approved" />
-                                            <button type="submit" className={styles.saveBtn} style={{ width: '100%', padding: '8px', fontSize: '0.85rem', background: 'var(--color-success)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
-                                                <CheckCircle size={14} /> Approve
-                                            </button>
-                                        </form>
-                                    )}
-
-                                    {route.status !== 'rejected' && (
-                                        <form action={handleStatusUpdate} style={{ flex: '1' }}>
-                                            <input type="hidden" name="routeId" value={route.id} />
-                                            <input type="hidden" name="status" value="rejected" />
-                                            <button type="submit" className={styles.signOutBtn} style={{ width: '100%', padding: '8px', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
-                                                <XCircle size={14} /> Reject
-                                            </button>
-                                        </form>
-                                    )}
-
-                                    <form action={handleDelete} style={{ flex: 'none' }}>
-                                        <input type="hidden" name="routeId" value={route.id} />
-                                        <button type="submit" className={styles.signOutBtn} style={{ padding: '8px', fontSize: '0.85rem', background: 'rgba(239, 68, 68, 0.1)', color: 'var(--color-error)', borderColor: 'rgba(239, 68, 68, 0.2)' }} title="Delete Route permanently">
-                                            <Trash2 size={16} />
+                                    {status !== 'approved' && (
+                                        <button
+                                            type="button"
+                                            disabled={busyId === route.id}
+                                            onClick={() => handleStatus(route.id, 'approved')}
+                                            className={styles.solidBtnSuccess}
+                                        >
+                                            <CheckCircle size={13} aria-hidden="true" /> Approve
                                         </button>
-                                    </form>
+                                    )}
+                                    {status === 'pending' && (
+                                        <button
+                                            type="button"
+                                            disabled={busyId === route.id}
+                                            onClick={() => handleStatus(route.id, 'rejected')}
+                                            className={styles.outlineBtn}
+                                            style={{ color: 'var(--error)' }}
+                                        >
+                                            <XCircle size={13} aria-hidden="true" /> Reject
+                                        </button>
+                                    )}
+                                    <button
+                                        type="button"
+                                        disabled={busyId === route.id}
+                                        onClick={() => handleDelete(route.id)}
+                                        className={styles.outlineBtn}
+                                        style={{ marginLeft: 'auto', color: 'var(--error)' }}
+                                        aria-label={`Delete ${title}`}
+                                    >
+                                        <Trash2 size={13} aria-hidden="true" />
+                                    </button>
                                 </div>
-
-                            </div>
-                        )
-                    })
-                )}
-            </div>
+                            </article>
+                        );
+                    })}
+                </div>
+            )}
         </div>
-    )
+    );
 }

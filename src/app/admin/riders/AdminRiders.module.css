@@ -562,3 +562,51 @@
     background: #10B981;
     color: white;
 }
+
+
+/* ─── Responsive & Emil Kowalski Interaction Polish ─── */
+.tableWrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.header {
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.toolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.container button:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+@media (max-width: 1024px) {
+    .mainLayout {
+        flex-direction: column;
+    }
+
+    .shrinkTable {
+        width: 100%;
+    }
+
+    .drawer {
+        width: 100%;
+        position: static;
+    }
+}
+
+@media (max-width: 640px) {
+    .container {
+        padding: 4px 0;
+    }
+
+    .searchBox,
+    .selectInput {
+        width: 100%;
+        max-width: 100%;
+    }
+}

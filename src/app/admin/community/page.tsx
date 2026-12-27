@@ -1,259 +1,288 @@
 'use client';
 
-import { useState } from 'react';
-import { Search, Trophy, Calendar, Plus, User, ArrowUpRight, ArrowDownRight, RefreshCw, X, Gift } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { createClient } from '@/utils/supabase/client';
+import { useSupabaseRealtime } from '@/hooks/useSupabaseRealtime';
+import AdminLivePill from '@/components/Admin/AdminLivePill';
+import { Trophy, Calendar, Plus, ArrowUpRight, ArrowDownRight, X, Gift, Award } from 'lucide-react';
+import toast from 'react-hot-toast';
 import styles from './AdminCommunity.module.css';
 
-// Mock Data
-const MOCK_COMPETITIONS = [
-    {
-        id: 'CMP-004', title: 'Top Reporters of March',
-        prize: '₦50,000 Cash + DAL Merch Kit',
-        metric: 'Total Points',
-        endDate: '2026-03-31', daysLeft: 15,
-        status: 'active',
-        topUsers: [
-            { name: 'Emmanuel T.', points: 1250 },
-            { name: 'Sarah M.', points: 980 },
-            { name: 'Justice K.', points: 845 }
-        ]
-    }
-];
-
-const MOCK_HISTORY = [
-    {
-        id: 'LOG-882', user: 'emmanuel.t@gmail.com', action: 'added', amount: 50,
-        reason: 'Exceptional detail on Aba Road accident report.',
-        date: 'Today, 10:45 AM'
-    },
-    {
-        id: 'LOG-881', user: 'john.d@example.com', action: 'deducted', amount: 15,
-        reason: 'Spamming false alerts.',
-        date: 'Yesterday, 2:10 PM'
-    }
-];
-
 export default function AdminCommunityPage() {
+    const [competitions, setCompetitions] = useState<any[]>([]);
+    const [leaderboard, setLeaderboard] = useState<any[]>([]);
+    const [history, setHistory] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-    const [isPointModalOpen, setIsPointModalOpen] = useState(false);
-    const [pointAction, setPointAction] = useState<'add' | 'deduct'>('add');
-    const [searchTerm, setSearchTerm] = useState('');
-    const [isRefreshing, setIsRefreshing] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [compForm, setCompForm] = useState({ title: '', prize: '', start_date: '', end_date: '' });
 
-    // Form Config
-    const [compForm, setCompForm] = useState({ title: '', prize: '', start: '', end: '', metric: 'points' });
-    const [pointForm, setPointForm] = useState({ userEmail: '', amount: '', reason: '' });
+    const supabase = createClient();
 
-    const handleRefresh = () => {
-        setIsRefreshing(true);
-        setTimeout(() => setIsRefreshing(false), 1500);
+    const fetchCommunityData = useCallback(async () => {
+        setLoading(true);
+        try {
+            const [compRes, lbRes, histRes] = await Promise.all([
+                supabase.from('competitions').select('*').order('created_at', { ascending: false }).limit(10),
+                supabase.from('profiles').select('id, full_name, email, points').order('points', { ascending: false }).limit(10),
+                supabase.from('points_history').select('*, profiles(full_name, email)').order('created_at', { ascending: false }).limit(20),
+            ]);
+
+            setCompetitions(compRes.data || []);
+            setLeaderboard(lbRes.data || []);
+            setHistory(histRes.data || []);
+            setLastUpdated(new Date());
+        } catch (err: any) {
+            console.error('[AdminCommunity] Fetch error:', err.message);
+        } finally {
+            setLoading(false);
+        }
+    }, [supabase]);
+
+    useEffect(() => {
+        fetchCommunityData();
+    }, [fetchCommunityData]);
+
+    const realtimeStatus = useSupabaseRealtime({
+        channelName: 'admin-community-live',
+        tables: ['competitions', 'profiles', 'points_history'],
+        onEvent: fetchCommunityData,
+    });
+
+    const handleCreateCompetition = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!compForm.title.trim()) return;
+        setSaving(true);
+        const { error } = await supabase.from('competitions').insert({
+            title: compForm.title.trim(),
+            prize_description: compForm.prize.trim() || 'DAL Community Reward',
+            start_date: compForm.start_date || new Date().toISOString(),
+            end_date: compForm.end_date || new Date(Date.now() + 14 * 86400000).toISOString(),
+            status: 'active',
+        });
+        setSaving(false);
+        if (error) {
+            toast.error(error.message);
+        } else {
+            toast.success('Competition created.');
+            setCompForm({ title: '', prize: '', start_date: '', end_date: '' });
+            setIsCreateModalOpen(false);
+            fetchCommunityData();
+        }
     };
 
     return (
         <div className={styles.container}>
             <div className={styles.header}>
                 <div className={styles.headerLeft}>
-                    <h1 className={styles.title}>Community & Points</h1>
-                    <p className={styles.subtitle}>Manage gamification, competitions, and manual point adjustments.</p>
+                    <h1 className={styles.title}>Community &amp; Points</h1>
+                    <p className={styles.subtitle}>
+                        Live competitions, leaderboard standings, and points audit synced with Supabase.
+                    </p>
                 </div>
                 <div className={styles.headerActions}>
-                    <button className={styles.btnSecondary} onClick={handleRefresh}>
-                        <RefreshCw size={16} className={isRefreshing ? styles.spin : ''} />
-                        {isRefreshing ? 'Refreshing...' : 'Refresh Leaderboard (Last: 5m ago)'}
-                    </button>
-                    <button className={styles.btnPrimary} onClick={() => setIsCreateModalOpen(true)}>
-                        <Plus size={16} /> Create Competition
+                    <AdminLivePill
+                        status={realtimeStatus}
+                        loading={loading}
+                        lastUpdated={lastUpdated}
+                        onRefresh={fetchCommunityData}
+                    />
+                    <button type="button" className={styles.btnPrimary} onClick={() => setIsCreateModalOpen(true)}>
+                        <Plus size={16} aria-hidden="true" /> New Competition
                     </button>
                 </div>
             </div>
 
             <div className={styles.mainLayout}>
-                {/* Left Col: Active Competitions & Controls */}
+                {/* Left: Competitions & Leaderboard */}
                 <div className={styles.leftCol}>
                     <div className={styles.sectionHeader}>
-                        <h2>Active Competitions</h2>
+                        <h2>Competitions ({competitions.length})</h2>
                     </div>
 
-                    {MOCK_COMPETITIONS.length > 0 ? MOCK_COMPETITIONS.map(comp => (
-                        <div key={comp.id} className={styles.compCard}>
-                            <div className={styles.compHeader}>
-                                <div className={styles.compTitleWrap}>
-                                    <Trophy size={20} className={styles.compIcon} />
-                                    <h3>{comp.title}</h3>
-                                </div>
-                                <div className={styles.badgeActive}>Active</div>
-                            </div>
-
-                            <div className={styles.compMeta}>
-                                <div className={styles.metaBox}>
-                                    <span>Prize Pool</span>
-                                    <strong><Gift size={14} className={styles.inlineIcon} /> {comp.prize}</strong>
-                                </div>
-                                <div className={styles.metaBox}>
-                                    <span>Time Left</span>
-                                    <strong><Calendar size={14} className={styles.inlineIcon} /> {comp.daysLeft} Days</strong>
-                                </div>
-                                <div className={styles.metaBox}>
-                                    <span>Scoring Metric</span>
-                                    <strong>{comp.metric}</strong>
-                                </div>
-                            </div>
-
-                            <div className={styles.leaderboardPreview}>
-                                <h4>Current Top 3</h4>
-                                {comp.topUsers.map((u, i) => (
-                                    <div key={i} className={styles.lbRow}>
-                                        <div className={styles.lbUser}>
-                                            <span className={styles.lbRank}>#{i + 1}</span>
-                                            {u.name}
-                                        </div>
-                                        <div className={styles.lbScore}>{u.points} pts</div>
+                    {competitions.length === 0 ? (
+                        <div className={styles.compCard}>
+                            <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
+                                No competitions created yet. Click &ldquo;New Competition&rdquo; to launch one.
+                            </p>
+                        </div>
+                    ) : (
+                        competitions.map((comp) => (
+                            <div key={comp.id} className={styles.compCard}>
+                                <div className={styles.compHeader}>
+                                    <div className={styles.compTitleWrap}>
+                                        <Trophy size={18} className={styles.compIcon} aria-hidden="true" />
+                                        <h3>{comp.title}</h3>
                                     </div>
-                                ))}
+                                    <span className={styles.badgeActive}>{comp.status || 'active'}</span>
+                                </div>
+                                <div className={styles.compMeta}>
+                                    <div className={styles.metaBox}>
+                                        <span>Prize</span>
+                                        <strong>
+                                            <Gift size={14} className={styles.inlineIcon} aria-hidden="true" />{' '}
+                                            {comp.prize_description || comp.prize || 'Community Prize'}
+                                        </strong>
+                                    </div>
+                                    <div className={styles.metaBox}>
+                                        <span>Ends</span>
+                                        <strong className="tabular-nums">
+                                            <Calendar size={14} className={styles.inlineIcon} aria-hidden="true" />{' '}
+                                            {comp.end_date ? new Date(comp.end_date).toLocaleDateString() : 'TBD'}
+                                        </strong>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    )) : (
-                        <div className={styles.emptyCard}>
-                            <Trophy size={32} className={styles.emptyIcon} />
-                            <p>No active competitions running right now.</p>
-                        </div>
+                        ))
                     )}
+
+                    <div className={styles.sectionHeader} style={{ marginTop: '24px' }}>
+                        <h2>Live Top 10 Leaderboard</h2>
+                    </div>
+                    <div className={styles.compCard} style={{ padding: 0, overflow: 'hidden' }}>
+                        {leaderboard.length === 0 ? (
+                            <p style={{ padding: '24px', margin: 0, color: 'var(--text-secondary)' }}>No members ranked yet.</p>
+                        ) : (
+                            leaderboard.map((u, idx) => (
+                                <div
+                                    key={u.id}
+                                    style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                        padding: '12px 18px',
+                                        borderBottom: '1px solid var(--border)',
+                                    }}
+                                >
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                        <span className="tabular-nums" style={{ fontWeight: 800, color: idx < 3 ? 'var(--color-gold)' : 'var(--text-muted)', width: '24px' }}>
+                                            #{idx + 1}
+                                        </span>
+                                        <div>
+                                            <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{u.full_name || 'DAL Member'}</div>
+                                            <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{u.email}</div>
+                                        </div>
+                                    </div>
+                                    <span className="tabular-nums" style={{ fontWeight: 700, color: 'var(--color-gold)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                        <Award size={14} aria-hidden="true" /> {(u.points || 0).toLocaleString()} pts
+                                    </span>
+                                </div>
+                            ))
+                        )}
+                    </div>
                 </div>
 
-                {/* Right Col: Manual Adjustments & History */}
+                {/* Right: Live Points History */}
                 <div className={styles.rightCol}>
-                    <div className={styles.actionCard}>
-                        <div className={styles.cardHeader}>
-                            <h2>Manual Point Controls</h2>
-                        </div>
-                        <div className={styles.cardBody}>
-                            <p className={styles.helpText}>Directly augment a user's points balance. Action is logged immutably under your admin account.</p>
-
-                            <div className={styles.searchWrap}>
-                                <Search size={16} className={styles.inputIcon} />
-                                <input
-                                    type="text"
-                                    placeholder="Find User by Email or ID..."
-                                    value={searchTerm}
-                                    onChange={e => setSearchTerm(e.target.value)}
-                                    className={styles.inputField}
-                                />
-                            </div>
-
-                            {searchTerm.length > 3 && (
-                                <div className={styles.userResultBadge}>
-                                    <User size={16} /> Selected: emmanuel.t@gmail.com (Bal: 1250)
-                                </div>
-                            )}
-
-                            <div className={styles.btnGroup}>
-                                <button className={styles.btnAddMode} onClick={() => { setPointAction('add'); setIsPointModalOpen(true); }}>
-                                    <ArrowUpRight size={18} /> Add Points
-                                </button>
-                                <button className={styles.btnDeductMode} onClick={() => { setPointAction('deduct'); setIsPointModalOpen(true); }}>
-                                    <ArrowDownRight size={18} /> Deduct Points
-                                </button>
-                            </div>
-                        </div>
+                    <div className={styles.sectionHeader}>
+                        <h2>Recent Points Log</h2>
                     </div>
-
-                    <div className={styles.historyCard}>
-                        <div className={styles.cardHeader}>
-                            <h2>My Action Log</h2>
-                        </div>
-                        <div className={styles.historyList}>
-                            {MOCK_HISTORY.map(log => (
-                                <div key={log.id} className={styles.historyRow}>
-                                    <div className={styles.historyIconWrap}>
-                                        {log.action === 'added' ? <ArrowUpRight className={styles.iconAdd} size={16} /> : <ArrowDownRight className={styles.iconDeduct} size={16} />}
-                                    </div>
-                                    <div className={styles.historyMain}>
-                                        <div className={styles.historyTop}>
-                                            <strong>{log.user}</strong>
-                                            <span className={log.action === 'added' ? styles.ptsAdded : styles.ptsDeducted}>
-                                                {log.action === 'added' ? '+' : '-'}{log.amount} pts
-                                            </span>
+                    <div className={styles.compCard} style={{ padding: 0, overflow: 'hidden' }}>
+                        {history.length === 0 ? (
+                            <p style={{ padding: '24px', margin: 0, color: 'var(--text-secondary)' }}>No point transactions recorded yet.</p>
+                        ) : (
+                            history.map((item) => {
+                                const delta = Number(item.points_change ?? item.points ?? 0);
+                                const isPositive = delta >= 0;
+                                return (
+                                    <div
+                                        key={item.id}
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            gap: '12px',
+                                            padding: '12px 16px',
+                                            borderBottom: '1px solid var(--border)',
+                                        }}
+                                    >
+                                        <div style={{ minWidth: 0 }}>
+                                            <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>
+                                                {item.profiles?.full_name || item.profiles?.email || 'Member'}
+                                            </div>
+                                            <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                                                {(item.action || item.description || 'Points update').replace(/_/g, ' ')} ·{' '}
+                                                {new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                            </div>
                                         </div>
-                                        <p className={styles.historyReason}>{log.reason}</p>
-                                        <span className={styles.historyDate}>{log.date}</span>
+                                        <span
+                                            className="tabular-nums"
+                                            style={{
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                gap: '3px',
+                                                fontWeight: 700,
+                                                fontSize: '0.85rem',
+                                                color: isPositive ? 'var(--success)' : 'var(--error)',
+                                                whiteSpace: 'nowrap',
+                                            }}
+                                        >
+                                            {isPositive ? <ArrowUpRight size={14} aria-hidden="true" /> : <ArrowDownRight size={14} aria-hidden="true" />}
+                                            {isPositive ? `+${delta}` : delta}
+                                        </span>
                                     </div>
-                                </div>
-                            ))}
-                        </div>
+                                );
+                            })
+                        )}
                     </div>
                 </div>
             </div>
 
-            {/* Create Competition Modal */}
             {isCreateModalOpen && (
-                <div className={styles.modalOverlay}>
-                    <div className={styles.modalContent}>
-                        <div className={styles.modalHeader}>
-                            <h2>Create New Competition</h2>
-                            <button className={styles.closeBtn} onClick={() => setIsCreateModalOpen(false)}><X size={24} /></button>
-                        </div>
-                        <div className={styles.modalScrollBody}>
-                            <div className={styles.formGroup}>
-                                <label>Competition Title</label>
-                                <input type="text" placeholder="e.g. April Route Hunt" className={styles.inputField} />
-                            </div>
-                            <div className={styles.formGroup}>
-                                <label>Prize Description</label>
-                                <input type="text" placeholder="e.g. ₦100,000 for 1st Place" className={styles.inputField} />
-                            </div>
-                            <div className={styles.dateGrid}>
-                                <div className={styles.formGroup}>
-                                    <label>Start Date</label>
-                                    <input type="date" className={styles.inputField} />
-                                </div>
-                                <div className={styles.formGroup}>
-                                    <label>End Date</label>
-                                    <input type="date" className={styles.inputField} />
-                                </div>
-                            </div>
-                            <div className={styles.formGroup}>
-                                <label>Scoring Metric</label>
-                                <select className={styles.inputField}>
-                                    <option value="points">Total Points (Global)</option>
-                                    <option value="routes">Routes Verified Only</option>
-                                    <option value="alerts">Alerts Confirmed Only</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div className={styles.modalFooter}>
-                            <button className={styles.btnSecondary} onClick={() => setIsCreateModalOpen(false)}>Cancel</button>
-                            <button className={styles.btnPrimary}>Launch Competition</button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Point Adjustment Modal */}
-            {isPointModalOpen && (
-                <div className={styles.modalOverlay}>
-                    <div className={styles.modalContentSmall}>
-                        <div className={styles.modalHeader}>
-                            <h2>{pointAction === 'add' ? 'Add Points' : 'Deduct Points'}</h2>
-                            <button className={styles.closeBtn} onClick={() => setIsPointModalOpen(false)}><X size={24} /></button>
-                        </div>
-                        <div className={styles.modalBody}>
-                            <p className={styles.targetLabel}>Target User: <strong>emmanuel.t@gmail.com</strong></p>
-
-                            <div className={styles.formGroup}>
-                                <label>Amount</label>
-                                <input type="number" placeholder="0" min="1" className={styles.inputField} />
-                            </div>
-                            <div className={styles.formGroup}>
-                                <label>Reason (visible to user, min 10 chars)</label>
-                                <textarea placeholder="Provide detailed justification..." className={styles.textArea} />
-                            </div>
-                        </div>
-                        <div className={styles.modalFooter}>
-                            <button className={styles.btnSecondary} onClick={() => setIsPointModalOpen(false)}>Cancel</button>
-                            <button className={pointAction === 'add' ? styles.btnSuccess : styles.btnDanger}>
-                                Confirm Action
+                <div className={styles.modalOverlay} onClick={() => setIsCreateModalOpen(false)}>
+                    <div className={styles.modal} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Create competition">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                            <h3 style={{ margin: 0 }}>Create Competition</h3>
+                            <button type="button" onClick={() => setIsCreateModalOpen(false)} aria-label="Close modal" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}>
+                                <X size={18} aria-hidden="true" />
                             </button>
                         </div>
+                        <form onSubmit={handleCreateCompetition} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                            <div>
+                                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: '6px' }}>Title</label>
+                                <input
+                                    required
+                                    value={compForm.title}
+                                    onChange={(e) => setCompForm({ ...compForm, title: e.target.value })}
+                                    placeholder="e.g. Port Harcourt Route Sprint"
+                                    style={{ width: '100%', padding: '10px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--input-border)', background: 'var(--input-bg)' }}
+                                />
+                            </div>
+                            <div>
+                                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: '6px' }}>Prize Description</label>
+                                <input
+                                    value={compForm.prize}
+                                    onChange={(e) => setCompForm({ ...compForm, prize: e.target.value })}
+                                    placeholder="e.g. ₦50,000 + DAL Premium"
+                                    style={{ width: '100%', padding: '10px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--input-border)', background: 'var(--input-bg)' }}
+                                />
+                            </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: '6px' }}>Start Date</label>
+                                    <input
+                                        type="date"
+                                        value={compForm.start_date}
+                                        onChange={(e) => setCompForm({ ...compForm, start_date: e.target.value })}
+                                        style={{ width: '100%', padding: '10px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--input-border)', background: 'var(--input-bg)' }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: '6px' }}>End Date</label>
+                                    <input
+                                        type="date"
+                                        value={compForm.end_date}
+                                        onChange={(e) => setCompForm({ ...compForm, end_date: e.target.value })}
+                                        style={{ width: '100%', padding: '10px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--input-border)', background: 'var(--input-bg)' }}
+                                    />
+                                </div>
+                            </div>
+                            <button type="submit" disabled={saving} className="btn-premium" style={{ marginTop: '6px' }}>
+                                {saving ? 'Creating...' : 'Launch Competition'}
+                            </button>
+                        </form>
                     </div>
                 </div>
             )}

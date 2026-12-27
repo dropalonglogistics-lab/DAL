@@ -1,42 +1,69 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Users, Package, AlertTriangle, CheckSquare, RefreshCw, Eye, Navigation, ShieldAlert, Activity } from 'lucide-react';
+import Link from 'next/link';
+import {
+    Users,
+    Package,
+    AlertTriangle,
+    CheckSquare,
+    Eye,
+    Navigation,
+    ShieldAlert,
+    Activity,
+    Upload,
+} from 'lucide-react';
 import styles from './Admin.module.css';
 import { getAdminDashboardData } from './actions';
+import { useSupabaseRealtime } from '@/hooks/useSupabaseRealtime';
+import AdminLivePill from '@/components/Admin/AdminLivePill';
 
 export default function AdminOverviewPage() {
     const [data, setData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
-    const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+    const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
     const refreshData = useCallback(async () => {
         setLoading(true);
-        const result = await getAdminDashboardData();
-        if (result) {
-            setData(result);
-            setLastUpdated(new Date());
+        try {
+            const result = await getAdminDashboardData();
+            if (result) {
+                setData(result);
+                setLastUpdated(new Date());
+            }
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
     }, []);
 
-    // Initial load
     useEffect(() => {
         refreshData();
     }, [refreshData]);
 
-    // Auto-refresh every 60s
-    useEffect(() => {
-        const interval = setInterval(refreshData, 60000);
-        return () => clearInterval(interval);
-    }, [refreshData]);
+    // Real-time sync with Supabase across all operational tables
+    const realtimeStatus = useSupabaseRealtime({
+        channelName: 'admin-overview-live',
+        tables: ['profiles', 'routes', 'alerts', 'orders', 'points_history'],
+        onEvent: refreshData,
+    });
 
     if (!data && loading) {
         return (
-            <div className={styles.container}>
-                <div style={{ padding: '100px', textAlign: 'center', color: 'var(--text-secondary)' }}>
-                    <RefreshCw size={32} style={{ animation: 'spin 2s linear infinite' }} />
-                    <p style={{ marginTop: '16px' }}>Loading real-time intelligence...</p>
+            <div className={styles.container} aria-busy="true" aria-label="Loading admin overview">
+                <div className={styles.header}>
+                    <div className={styles.headerLeft}>
+                        <h1 className={styles.title}>Admin Overview</h1>
+                        <p className={styles.subtitle}>Real-time platform operations synced with Supabase.</p>
+                    </div>
+                </div>
+                <div className={styles.metricsGrid}>
+                    {[0, 1, 2, 3].map((i) => (
+                        <div key={i} className={styles.skeletonCard} />
+                    ))}
+                </div>
+                <div className={styles.dashboardGrid}>
+                    <div className={styles.skeletonBlock} />
+                    <div className={styles.skeletonBlock} />
                 </div>
             </div>
         );
@@ -47,7 +74,7 @@ export default function AdminOverviewPage() {
         recentAlerts: [],
         pendingRoutes: [],
         activityLog: [],
-        recentVisits: []
+        recentVisits: [],
     };
 
     return (
@@ -55,128 +82,144 @@ export default function AdminOverviewPage() {
             <div className={styles.header}>
                 <div className={styles.headerLeft}>
                     <h1 className={styles.title}>Admin Overview</h1>
-                    <p className={styles.subtitle}>Direct connection to Supabase Intelligence Layer.</p>
+                    <p className={styles.subtitle}>Real-time platform operations synced with Supabase.</p>
                 </div>
-                <div className={styles.liveIndicator}>
-                    <div className={`${styles.pulseDot} ${loading ? styles.refreshing : ''}`} />
-                    <span>Last updated: {lastUpdated.toLocaleTimeString()}</span>
-                    <button onClick={refreshData} disabled={loading} className={styles.refreshBtn}>
-                        <RefreshCw size={14} style={loading ? { animation: 'spin 1s linear infinite' } : {}} />
-                    </button>
+                <div className={styles.headerActions}>
+                    <Link href="/admin/import" className={styles.outlineBtn}>
+                        <Upload size={14} aria-hidden="true" />
+                        <span>Import Routes</span>
+                    </Link>
+                    <AdminLivePill
+                        status={realtimeStatus}
+                        loading={loading}
+                        lastUpdated={lastUpdated}
+                        onRefresh={refreshData}
+                    />
                 </div>
             </div>
 
             {/* Metrics Row */}
             <div className={styles.metricsGrid}>
-                {/* Total Users */}
-                <div className={styles.metricCard}>
+                <Link href="/admin/users" className={styles.metricCard}>
                     <div className={styles.metricHeader}>
                         <span className={styles.metricLabel}>Total Users</span>
-                        <div className={styles.metricIconWrap}><Users size={18} /></div>
+                        <div className={styles.metricIconWrap} aria-hidden="true"><Users size={18} /></div>
                     </div>
                     <div className={styles.metricBody}>
                         <span className={styles.metricValue}>{(metrics.userCount || 0).toLocaleString()}</span>
                         <span className={styles.metricStatus}>Synced</span>
                     </div>
-                </div>
+                </Link>
 
-                {/* Open Deliveries */}
-                <div className={styles.metricCard}>
+                <Link href="/admin/businesses" className={styles.metricCard}>
                     <div className={styles.metricHeader}>
                         <span className={styles.metricLabel}>Active Orders</span>
-                        <div className={styles.metricIconWrap}><Package size={18} /></div>
+                        <div className={styles.metricIconWrap} aria-hidden="true"><Package size={18} /></div>
                     </div>
                     <div className={styles.metricBody}>
-                        <span className={styles.metricValue}>{metrics.openDeliveries || 0}</span>
+                        <span className={styles.metricValue}>{(metrics.openDeliveries || 0).toLocaleString()}</span>
                         <span className={styles.metricStatus}>Real-time</span>
                     </div>
-                </div>
+                </Link>
 
-                {/* Alerts Today */}
-                <div className={styles.metricCard}>
+                <Link href="/admin/alerts" className={styles.metricCard}>
                     <div className={styles.metricHeader}>
                         <span className={styles.metricLabel}>Active Alerts</span>
-                        <div className={styles.metricIconWrap}><AlertTriangle size={18} /></div>
+                        <div className={styles.metricIconWrap} aria-hidden="true"><AlertTriangle size={18} /></div>
                     </div>
                     <div className={styles.metricBody}>
-                        <span className={styles.metricValue}>{metrics.activeAlerts || 0}</span>
-                        <span className={styles.metricStatus}>Live Feed</span>
+                        <span className={styles.metricValue}>{(metrics.activeAlerts || 0).toLocaleString()}</span>
+                        <span className={styles.metricStatus}>Live feed</span>
                     </div>
-                </div>
+                </Link>
 
-                {/* Pending Approvals */}
-                <div className={styles.metricCard}>
+                <Link href="/admin/routes" className={styles.metricCard}>
                     <div className={styles.metricHeader}>
-                        <span className={styles.metricLabel}>Pending Approval</span>
-                        <div className={styles.metricIconWrap}><CheckSquare size={18} /></div>
+                        <span className={styles.metricLabel}>Pending Routes</span>
+                        <div className={styles.metricIconWrap} aria-hidden="true"><CheckSquare size={18} /></div>
                     </div>
                     <div className={styles.metricBody}>
-                        <span className={styles.metricValue}>{metrics.pendingRoutes || 0}</span>
-                        <span className={styles.metricStatus}>Awaiting Review</span>
+                        <span className={styles.metricValue}>{(metrics.pendingRoutes || 0).toLocaleString()}</span>
+                        <span className={styles.metricStatus}>Awaiting review</span>
                     </div>
-                </div>
+                </Link>
             </div>
 
+            {/* 2x2 Operational Grid */}
             <div className={styles.dashboardGrid}>
                 {/* Recent Alerts Feed */}
-                <div className={styles.feedCard}>
+                <section className={styles.feedCard}>
                     <div className={styles.cardHeader}>
-                        <div className={styles.headerIcon}><ShieldAlert size={16} /></div>
-                        <h3>Recent Intelligence Alerts</h3>
-                        <a href="/admin/alerts" className={styles.viewAll}>View History</a>
+                        <div className={styles.headerIcon} aria-hidden="true"><ShieldAlert size={16} /></div>
+                        <h3>Recent Road Alerts</h3>
+                        <Link href="/admin/alerts" className={styles.viewAll}>View all</Link>
                     </div>
                     <div className={styles.activityList}>
                         {recentAlerts?.length === 0 ? (
-                            <p className={styles.emptyList}>No active alerts found.</p>
+                            <p className={styles.emptyList}>No active alerts right now.</p>
                         ) : (
                             recentAlerts?.map((alert: any) => (
                                 <div key={alert.id} className={styles.activityItem}>
-                                    <div className={`${styles.statusDot} ${styles[alert.severity]}`} />
+                                    <div className={`${styles.statusDot} ${styles[alert.severity] || ''}`} aria-hidden="true" />
                                     <div className={styles.activityInfo}>
-                                        <p className={styles.activityTitle}>{alert.title || alert.type}</p>
+                                        <p className={styles.activityTitle}>{alert.title || alert.type || 'Road Alert'}</p>
                                         <p className={styles.activityMeta}>
-                                            Reported {new Date(alert.created_at).toLocaleTimeString()} · {alert.area || 'Unknown Area'}
+                                            {new Date(alert.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · {alert.area || 'Port Harcourt'}
                                         </p>
                                     </div>
-                                    <span className={`${styles.badge} ${styles[alert.status]}`}>{alert.status}</span>
+                                    <span className={`${styles.badge} ${styles[alert.status] || ''}`}>
+                                        {alert.status || 'active'}
+                                    </span>
                                 </div>
                             ))
                         )}
                     </div>
-                </div>
+                </section>
 
                 {/* Pending Routes Feed */}
-                <div className={styles.feedCard}>
+                <section className={styles.feedCard}>
                     <div className={styles.cardHeader}>
-                        <div className={styles.headerIcon}><Navigation size={16} /></div>
+                        <div className={styles.headerIcon} aria-hidden="true"><Navigation size={16} /></div>
                         <h3>Route Approvals Required</h3>
-                        <a href="/admin/routes" className={styles.viewAll}>Manage All</a>
+                        <Link href="/admin/routes" className={styles.viewAll}>Manage all</Link>
                     </div>
                     <div className={styles.activityList}>
                         {pendingRoutes?.length === 0 ? (
-                            <p className={styles.emptyList}>No pending routes to review.</p>
+                            <p className={styles.emptyList}>All suggested routes have been reviewed.</p>
                         ) : (
                             pendingRoutes?.map((route: any) => (
                                 <div key={route.id} className={styles.activityItem}>
-                                    <div className={styles.avatarMini}>{route.profiles?.full_name?.charAt(0) || 'U'}</div>
+                                    <div className={styles.avatarMini} aria-hidden="true">
+                                        {route.profiles?.full_name?.charAt(0)?.toUpperCase() || 'U'}
+                                    </div>
                                     <div className={styles.activityInfo}>
-                                        <p className={styles.activityTitle}>{route.name}</p>
+                                        <p className={styles.activityTitle}>
+                                            {route.name || route.route_title || `${route.origin || route.start_location} to ${route.destination}`}
+                                        </p>
                                         <p className={styles.activityMeta}>
-                                            by {route.profiles?.full_name || 'Anonymous'} · {route.origin} to {route.destination}
+                                            by {route.profiles?.full_name || 'Member'} · {route.origin || route.start_location || 'Origin'} → {route.destination || 'Destination'}
                                         </p>
                                     </div>
-                                    <button className={styles.miniActionBtn}><Eye size={14} /></button>
+                                    <Link
+                                        href={`/admin/routes/${route.id}/edit`}
+                                        className={styles.miniActionBtn}
+                                        aria-label="Inspect route"
+                                        title="Inspect route"
+                                    >
+                                        <Eye size={14} aria-hidden="true" />
+                                    </Link>
                                 </div>
                             ))
                         )}
                     </div>
-                </div>
+                </section>
 
                 {/* Activity Log Feed */}
-                <div className={styles.feedCard}>
+                <section className={styles.feedCard}>
                     <div className={styles.cardHeader}>
-                        <div className={styles.headerIcon}><Activity size={16} /></div>
-                        <h3>Global Activity Log</h3>
+                        <div className={styles.headerIcon} aria-hidden="true"><Activity size={16} /></div>
+                        <h3>Global Points Activity</h3>
+                        <Link href="/admin/community" className={styles.viewAll}>Community</Link>
                     </div>
                     <div className={styles.activityList}>
                         {activityLog?.length === 0 ? (
@@ -186,41 +229,48 @@ export default function AdminOverviewPage() {
                                 <div key={action.id} className={styles.activityItem}>
                                     <div className={styles.activityInfo}>
                                         <p className={styles.activityTitle}>
-                                            <strong>{action.profiles?.full_name || 'User'}</strong> earned {action.points_change} points
+                                            <strong>{action.profiles?.full_name || 'Member'}</strong>{' '}
+                                            {action.points_change >= 0 ? 'earned' : 'spent'}{' '}
+                                            <span className="tabular-nums">{Math.abs(action.points_change || 0)}</span> pts
                                         </p>
                                         <p className={styles.activityMeta}>
-                                            Action: {action.action.replace('_', ' ')} · {new Date(action.created_at).toLocaleTimeString()}
+                                            {(action.action || 'activity').replace(/_/g, ' ')} · {new Date(action.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                         </p>
                                     </div>
                                 </div>
                             ))
                         )}
                     </div>
-                </div>
+                </section>
 
                 {/* Recent Visitors Feed */}
-                <div className={styles.actionCard}>
+                <section className={styles.actionCard}>
                     <div className={styles.cardHeader}>
+                        <div className={styles.headerIcon} aria-hidden="true"><Users size={16} /></div>
                         <h3>Recent Platform Visitors</h3>
+                        <Link href="/admin/users" className={styles.viewAll}>Directory</Link>
                     </div>
                     <div className={styles.activityList}>
                         {recentVisits?.length === 0 ? (
-                            <p className={styles.emptyList}>No visits tracked yet.</p>
+                            <p className={styles.emptyList}>No recent visits tracked yet.</p>
                         ) : (
                             recentVisits?.map((visit: any) => (
                                 <div key={visit.id} className={styles.activityItem}>
+                                    <div className={styles.avatarMini} aria-hidden="true">
+                                        {visit.full_name?.charAt(0)?.toUpperCase() || 'M'}
+                                    </div>
                                     <div className={styles.activityInfo}>
-                                        <p className={styles.activityTitle}>{visit.full_name || 'Anonymous Member'}</p>
+                                        <p className={styles.activityTitle}>{visit.full_name || 'DAL Member'}</p>
                                         <p className={styles.activityMeta}>
-                                            Last seen {new Date(visit.last_visited_at).toLocaleTimeString()}
+                                            Last seen {new Date(visit.last_visited_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                         </p>
                                     </div>
-                                    <div className={styles.onlineStatus} />
+                                    <div className={styles.onlineStatus} title="Recently active" aria-hidden="true" />
                                 </div>
                             ))
                         )}
                     </div>
-                </div>
+                </section>
             </div>
         </div>
     );
