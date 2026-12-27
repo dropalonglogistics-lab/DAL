@@ -1,6 +1,6 @@
 .container {
     padding: 24px;
-    height: 100vh;
+    min-height: 0;
     display: flex;
     flex-direction: column;
 }
@@ -13,12 +13,12 @@
     font-size: 2rem;
     font-weight: 800;
     margin-bottom: 8px;
-    color: var(--brand-gold);
+    color: var(--color-gold);
 }
 
 .subtitle {
     font-size: 1.05rem;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--text-secondary);
 }
 
 .toolbar {
@@ -26,10 +26,10 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
-    background: #111;
+    background: var(--card-bg);
     padding: 16px;
     border-radius: var(--radius-lg);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border);
 }
 
 .filterWrap {
@@ -38,9 +38,9 @@
 }
 
 .selectInput {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: white;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
     padding: 10px 16px;
     border-radius: var(--radius-md);
     font-size: 0.95rem;
@@ -50,12 +50,12 @@
 
 .selectInput:focus {
     outline: none;
-    border-color: var(--brand-gold);
+    border-color: var(--color-gold);
 }
 
 .selectInput option {
-    background: #111;
-    color: white;
+    background: var(--card-bg);
+    color: var(--text-primary);
 }
 
 .searchBox {
@@ -68,22 +68,22 @@
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--text-muted);
 }
 
 .searchInput {
     width: 100%;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--input-bg);
+    border: 1px solid var(--border);
     padding: 10px 16px 10px 40px;
     border-radius: var(--radius-md);
-    color: white;
+    color: var(--text-primary);
     font-size: 0.95rem;
 }
 
 .searchInput:focus {
     outline: none;
-    border-color: var(--brand-gold);
+    border-color: var(--color-gold);
 }
 
 /* Main Layout */
@@ -96,12 +96,12 @@
 
 /* Table styling */
 .tableWrap {
-    background: #111;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--card-bg);
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     overflow: auto;
     flex: 1;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
 }
 
 .table {
@@ -112,10 +112,10 @@
 
 .table th {
     padding: 16px 20px;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
     font-weight: 600;
     font-size: 0.85rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--border);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     white-space: nowrap;
@@ -123,7 +123,7 @@
 
 .table td {
     padding: 16px 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--border);
     vertical-align: middle;
 }
 
@@ -133,7 +133,7 @@
 }
 
 .trHover:hover {
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--surface-subtle);
 }
 
 .trActive {
@@ -150,12 +150,12 @@
 .avatarWrap {
     width: 40px;
     height: 40px;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--input-bg);
     border-radius: 50%;
     display: flex;
     justify-content: center;
     align-items: center;
-    color: var(--brand-gold);
+    color: var(--color-gold);
     position: relative;
 }
 
@@ -166,7 +166,7 @@
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    border: 2px solid #111;
+    border: 2px solid var(--card-bg);
 }
 
 .dotOnline {
@@ -174,7 +174,7 @@
 }
 
 .dotOffline {
-    background: rgba(255, 255, 255, 0.3);
+    background: var(--text-muted);
 }
 
 .dotPending {
@@ -187,26 +187,26 @@
 
 .riderName {
     font-weight: 700;
-    color: white;
+    color: var(--text-primary);
     font-size: 1rem;
     margin-bottom: 2px;
 }
 
 .riderId {
     font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
     font-family: monospace;
 }
 
 .contactRow,
 .vehicleRow {
     font-size: 0.9rem;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--text-secondary);
     margin-bottom: 4px;
 }
 
 .vehicleRow {
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
     font-size: 0.85rem;
 }
 
@@ -214,7 +214,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--text-secondary);
     font-size: 0.9rem;
 }
 
@@ -234,7 +234,7 @@
 }
 
 .tripText {
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--text-secondary);
     font-size: 0.85rem;
 }
 
@@ -260,33 +260,33 @@
 .iconBtn {
     background: none;
     border: none;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
     cursor: pointer;
     padding: 8px;
     border-radius: 50%;
 }
 
 .iconBtn:hover {
-    color: white;
-    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    background: var(--surface-subtle);
 }
 
 .emptyTable {
     text-align: center;
     padding: 100px 20px !important;
-    color: rgba(255, 255, 255, 0.4) !important;
+    color: var(--text-muted) !important;
 }
 
 .emptyIcon {
     margin-bottom: 12px;
-    color: rgba(255, 255, 255, 0.2);
+    color: var(--text-muted);
 }
 
 /* Side Panel */
 .sidePanel {
     width: 400px;
-    background: #111;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--card-bg);
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     display: flex;
     flex-direction: column;
@@ -311,7 +311,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 24px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--border);
 }
 
 .panelHeader h2 {
@@ -323,13 +323,13 @@
 .closeBtn {
     background: none;
     border: none;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
     cursor: pointer;
     transition: color 0.2s;
 }
 
 .closeBtn:hover {
-    color: white;
+    color: var(--text-primary);
 }
 
 .panelBody {
@@ -348,12 +348,12 @@
 .heroAvatar {
     width: 64px;
     height: 64px;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--input-bg);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--brand-gold);
+    color: var(--color-gold);
     position: relative;
 }
 
@@ -379,7 +379,7 @@
 .heroId {
     margin: 0;
     font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--text-muted);
     font-family: monospace;
 }
 
@@ -420,7 +420,7 @@
 
 .btnReviewDocs {
     background: #F59E0B;
-    color: white;
+    color: var(--brand-black);
     border: none;
     border-radius: var(--radius-sm);
     padding: 8px 12px;
@@ -438,8 +438,8 @@
 }
 
 .statBox {
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
     padding: 16px 12px;
     border-radius: var(--radius-md);
     display: flex;
@@ -451,7 +451,7 @@
 .statLabel {
     font-size: 0.75rem;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
     font-weight: 600;
     letter-spacing: 0.5px;
 }
@@ -470,7 +470,7 @@
 }
 
 .statValueRoute {
-    color: white;
+    color: var(--text-primary);
 }
 
 .sectionWrap {
@@ -483,8 +483,8 @@
     gap: 8px;
     margin: 0 0 16px 0;
     font-size: 1.05rem;
-    color: rgba(255, 255, 255, 0.8);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
     padding-bottom: 8px;
 }
 
@@ -493,7 +493,7 @@
     flex-direction: column;
     gap: 4px;
     padding: 12px;
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--surface-subtle);
     border-radius: var(--radius-sm);
     margin-bottom: 8px;
 }
@@ -506,22 +506,22 @@
 
 .tripInfo strong {
     font-size: 0.95rem;
-    color: white;
+    color: var(--text-primary);
 }
 
 .tripId {
     font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--text-muted);
     font-family: monospace;
 }
 
 .tripDate {
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
     font-size: 0.8rem;
 }
 
 .emptyText {
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--text-muted);
     font-size: 0.9rem;
     font-style: italic;
 }
@@ -560,7 +560,7 @@
 
 .btnSuccess {
     background: #10B981;
-    color: white;
+    color: #FFFFFF;
 }
 
 

@@ -1,6 +1,6 @@
 .container {
     padding: 24px;
-    height: 100vh;
+    min-height: 0;
     display: flex;
     flex-direction: column;
 }
@@ -13,12 +13,12 @@
     font-size: 2rem;
     font-weight: 800;
     margin-bottom: 8px;
-    color: var(--brand-gold);
+    color: var(--color-gold);
 }
 
 .subtitle {
     font-size: 1.05rem;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--text-secondary);
 }
 
 .toolbar {
@@ -26,7 +26,7 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid var(--border);
     padding-bottom: 12px;
 }
 
@@ -38,7 +38,7 @@
 .tabBtn {
     background: none;
     border: none;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
     font-size: 1.05rem;
     font-weight: 600;
     cursor: pointer;
@@ -51,11 +51,11 @@
 }
 
 .tabBtn:hover {
-    color: white;
+    color: var(--text-primary);
 }
 
 .tabActive {
-    color: var(--brand-gold);
+    color: var(--color-gold);
 }
 
 .tabActive::after {
@@ -70,7 +70,7 @@
 
 .tabBadge {
     background: #EF4444;
-    color: white;
+    color: #FFFFFF;
     font-size: 0.75rem;
     padding: 2px 8px;
     border-radius: var(--radius-full);
@@ -86,28 +86,28 @@
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--text-muted);
 }
 
 .searchInput {
     width: 100%;
-    background: #111;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--card-bg);
+    border: 1px solid var(--border);
     padding: 10px 16px 10px 40px;
     border-radius: var(--radius-md);
-    color: white;
+    color: var(--text-primary);
     font-size: 0.95rem;
 }
 
 .searchInput:focus {
     outline: none;
-    border-color: var(--brand-gold);
+    border-color: var(--color-gold);
 }
 
 /* Table */
 .tableWrap {
-    background: #111;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--card-bg);
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     overflow: auto;
     flex: 1;
@@ -121,10 +121,10 @@
 
 .table th {
     padding: 16px 20px;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
     font-weight: 600;
     font-size: 0.85rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--border);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     white-space: nowrap;
@@ -132,7 +132,7 @@
 
 .table td {
     padding: 16px 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--border);
     vertical-align: middle;
 }
 
@@ -141,7 +141,7 @@
 }
 
 .trHover:hover {
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--surface-subtle);
 }
 
 .cellMain {
@@ -157,24 +157,24 @@
 .bizIcon {
     width: 40px;
     height: 40px;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--input-bg);
     border-radius: var(--radius-md);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--brand-gold);
+    color: var(--color-gold);
 }
 
 .bizName {
     font-weight: 700;
-    color: white;
+    color: var(--text-primary);
     font-size: 1.05rem;
     margin-bottom: 2px;
 }
 
 .bizLoc {
     font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
     display: flex;
     align-items: center;
     gap: 4px;
@@ -182,7 +182,7 @@
 
 .appId {
     font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--text-muted);
     font-family: monospace;
     margin-top: 4px;
 }
@@ -195,17 +195,17 @@
 }
 
 .typeBadge {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--surface-subtle);
     font-size: 0.7rem;
     padding: 2px 6px;
     border-radius: 4px;
     text-transform: uppercase;
     font-weight: 700;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--text-secondary);
 }
 
 .catText {
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--text-secondary);
     font-size: 0.9rem;
 }
 
@@ -215,12 +215,12 @@
 }
 
 .ownerTitle {
-    color: white;
+    color: var(--text-primary);
     font-weight: 500;
 }
 
 .ownerSub {
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--text-muted);
     font-size: 0.85rem;
 }
 
@@ -257,31 +257,31 @@
 
 .tierPremium {
     background: rgba(201, 162, 39, 0.15);
-    color: var(--brand-gold);
+    color: var(--color-gold);
     border: 1px solid rgba(201, 162, 39, 0.3);
 }
 
 .tierFree {
-    background: rgba(255, 255, 255, 0.05);
-    color: rgba(255, 255, 255, 0.5);
+    background: var(--input-bg);
+    color: var(--text-secondary);
 }
 
 .dateText {
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--text-secondary);
     font-size: 0.9rem;
 }
 
 .actionBtn,
 .reviewBtn {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: white;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
     padding: 8px 16px;
     border-radius: var(--radius-md);
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -289,19 +289,19 @@
 
 .reviewBtn {
     background: rgba(201, 162, 39, 0.1);
-    color: var(--brand-gold);
+    color: var(--color-gold);
     border-color: rgba(201, 162, 39, 0.3);
 }
 
 .reviewBtn:hover,
 .actionBtn:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--surface-subtle);
 }
 
 .emptyTable {
     text-align: center;
     padding: 60px 20px !important;
-    color: rgba(255, 255, 255, 0.4) !important;
+    color: var(--text-muted) !important;
 }
 
 /* Modal */
@@ -318,11 +318,11 @@
 }
 
 .modalContent {
-    background: #111;
+    background: var(--card-bg);
     width: 100%;
     max-width: 800px;
     border-radius: var(--radius-xl);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border);
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
     display: flex;
     flex-direction: column;
@@ -334,7 +334,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 24px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--border);
 }
 
 .modalHeader h2 {
@@ -346,12 +346,12 @@
 .closeBtn {
     background: none;
     border: none;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
     cursor: pointer;
 }
 
 .closeBtn:hover {
-    color: white;
+    color: var(--text-primary);
 }
 
 .modalBody {
@@ -367,8 +367,8 @@
 }
 
 .infoCard {
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
     padding: 20px;
     border-radius: var(--radius-md);
 }
@@ -376,8 +376,8 @@
 .infoCard h3 {
     margin: 0 0 16px 0;
     font-size: 1.1rem;
-    color: var(--brand-gold);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--color-gold);
+    border-bottom: 1px solid var(--border);
     padding-bottom: 8px;
 }
 
@@ -389,12 +389,12 @@
 }
 
 .dataRow span {
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
     font-size: 0.85rem;
 }
 
 .dataRow strong {
-    color: white;
+    color: var(--text-primary);
     font-size: 0.95rem;
     font-weight: 500;
 }
@@ -407,7 +407,7 @@
 }
 
 .zoneTag {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--surface-subtle);
     padding: 4px 10px;
     border-radius: var(--radius-full);
     font-size: 0.8rem;
@@ -420,7 +420,7 @@
 .docsSection h3 {
     margin: 0 0 16px 0;
     font-size: 1.1rem;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--text-secondary);
 }
 
 .docGrid {
@@ -430,8 +430,8 @@
 }
 
 .docItem {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
     padding: 16px;
     border-radius: var(--radius-md);
     display: flex;
@@ -442,12 +442,12 @@
 }
 
 .docIcon {
-    color: rgba(255, 255, 255, 0.3);
+    color: var(--text-muted);
 }
 
 .docItem span {
     font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--text-secondary);
     word-break: break-all;
 }
 
@@ -472,13 +472,13 @@
 }
 
 .decisionTop h3 {
-    color: white;
+    color: var(--text-primary);
     margin: 0 0 4px 0;
     font-size: 1.2rem;
 }
 
 .decisionTop p {
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--text-secondary);
     margin: 0 0 20px 0;
     font-size: 0.95rem;
 }
@@ -492,13 +492,13 @@
 
 .tierSelectWrap label {
     font-size: 0.9rem;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--text-secondary);
 }
 
 .tierSelect {
     background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: white;
+    border: 1px solid var(--border);
+    color: var(--text-primary);
     padding: 12px 16px;
     border-radius: var(--radius-md);
     font-size: 1rem;
@@ -537,7 +537,7 @@
 
 .btnApprove {
     background: #10B981;
-    color: white;
+    color: #FFFFFF;
 }
 
 .btnReject {

@@ -1,6 +1,6 @@
 .container {
     padding: 24px;
-    height: 100vh;
+    min-height: 0;
     display: flex;
     flex-direction: column;
 }
@@ -13,12 +13,12 @@
     font-size: 2rem;
     font-weight: 800;
     margin-bottom: 8px;
-    color: var(--brand-gold);
+    color: var(--color-gold);
 }
 
 .subtitle {
     font-size: 1.05rem;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--text-secondary);
 }
 
 .toolbar {
@@ -26,10 +26,10 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
-    background: #111;
+    background: var(--card-bg);
     padding: 16px;
     border-radius: var(--radius-lg);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border);
 }
 
 .filterWrap {
@@ -38,9 +38,9 @@
 }
 
 .selectInput {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: white;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
     padding: 10px 16px;
     border-radius: var(--radius-md);
     font-size: 0.95rem;
@@ -50,12 +50,12 @@
 
 .selectInput:focus {
     outline: none;
-    border-color: var(--brand-gold);
+    border-color: var(--color-gold);
 }
 
 .selectInput option {
-    background: #111;
-    color: white;
+    background: var(--card-bg);
+    color: var(--text-primary);
 }
 
 .searchBox {
@@ -68,28 +68,28 @@
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--text-muted);
 }
 
 .searchInput {
     width: 100%;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--input-bg);
+    border: 1px solid var(--border);
     padding: 10px 16px 10px 40px;
     border-radius: var(--radius-md);
-    color: white;
+    color: var(--text-primary);
     font-size: 0.95rem;
 }
 
 .searchInput:focus {
     outline: none;
-    border-color: var(--brand-gold);
+    border-color: var(--color-gold);
 }
 
 /* Table styling */
 .tableWrap {
-    background: #111;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--card-bg);
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     overflow: auto;
     flex: 1;
@@ -103,10 +103,10 @@
 
 .table th {
     padding: 16px 20px;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
     font-weight: 600;
     font-size: 0.85rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--border);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     white-space: nowrap;
@@ -114,7 +114,7 @@
 
 .table td {
     padding: 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--border);
     vertical-align: top;
 }
 
@@ -123,7 +123,7 @@
 }
 
 .trHover:hover {
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--surface-subtle);
 }
 
 .cellMain {
@@ -159,20 +159,20 @@
 
 .typeText {
     font-weight: 700;
-    color: white;
+    color: var(--text-primary);
     font-size: 1.05rem;
 }
 
 .idText {
     font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--text-muted);
     font-family: monospace;
 }
 
 .descText {
     margin: 0;
     font-size: 0.9rem;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--text-secondary);
     line-height: 1.4;
 }
 
@@ -188,17 +188,17 @@
 }
 
 .metaIcon {
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--text-muted);
 }
 
 .metaMain {
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--text-secondary);
     font-weight: 500;
     font-size: 0.95rem;
 }
 
 .metaSub {
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
     font-size: 0.85rem;
 }
 
@@ -219,9 +219,9 @@
 }
 
 .badgePending {
-    background: rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.8);
-    border: 1px dashed rgba(255, 255, 255, 0.2);
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+    border: 1px dashed var(--border-strong);
 }
 
 .badgeVerified {
@@ -230,8 +230,8 @@
 }
 
 .badgeDismissed {
-    background: rgba(255, 255, 255, 0.05);
-    color: rgba(255, 255, 255, 0.4);
+    background: var(--input-bg);
+    color: var(--text-muted);
 }
 
 .badgeEscalated {
@@ -284,7 +284,7 @@
     font-weight: 600;
     cursor: pointer;
     border: 1px solid transparent;
-    transition: all 0.2s;
+    transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
 }
 
 .btnVerify {
@@ -294,17 +294,17 @@
 
 .btnVerify:hover {
     background: #10B981;
-    color: white;
+    color: #FFFFFF;
 }
 
 .btnDismiss {
-    background: rgba(255, 255, 255, 0.05);
-    color: rgba(255, 255, 255, 0.6);
+    background: var(--input-bg);
+    color: var(--text-secondary);
 }
 
 .btnDismiss:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: white;
+    background: var(--surface-subtle);
+    color: var(--text-primary);
 }
 
 .btnEscalate {
@@ -316,11 +316,11 @@
 
 .btnEscalate:hover {
     background: #EF4444;
-    color: white;
+    color: #FFFFFF;
 }
 
 .resolvedText {
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--text-muted);
     font-size: 0.85rem;
     font-style: italic;
 }
@@ -328,12 +328,12 @@
 .emptyTable {
     text-align: center;
     padding: 100px 20px !important;
-    color: rgba(255, 255, 255, 0.4) !important;
+    color: var(--text-muted) !important;
 }
 
 .emptyIcon {
     margin-bottom: 12px;
-    color: rgba(255, 255, 255, 0.2);
+    color: var(--text-muted);
 }
 
 

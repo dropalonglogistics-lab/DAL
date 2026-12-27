@@ -1,6 +1,6 @@
 .container {
     padding: 24px;
-    height: 100vh;
+    min-height: 0;
     display: flex;
     flex-direction: column;
 }
@@ -16,12 +16,12 @@
     font-size: 2rem;
     font-weight: 800;
     margin-bottom: 8px;
-    color: var(--brand-gold);
+    color: var(--color-gold);
 }
 
 .subtitle {
     font-size: 1.05rem;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--text-secondary);
 }
 
 .headerActions {
@@ -42,7 +42,7 @@
     font-size: 0.95rem;
     cursor: pointer;
     border: none;
-    transition: all 0.2s;
+    transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
 }
 
 .btnPrimary {
@@ -55,23 +55,23 @@
 }
 
 .btnSecondary {
-    background: rgba(255, 255, 255, 0.05);
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
 }
 
 .btnSecondary:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--surface-subtle);
 }
 
 .btnSuccess {
     background: #10B981;
-    color: white;
+    color: #FFFFFF;
 }
 
 .btnDanger {
     background: #EF4444;
-    color: white;
+    color: #FFFFFF;
 }
 
 .spin {
@@ -109,13 +109,13 @@
     font-size: 1.25rem;
     font-weight: 700;
     margin: 0;
-    color: white;
+    color: var(--text-primary);
 }
 
 /* Competition Card */
 .compCard {
-    background: #111;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--card-bg);
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     padding: 24px;
 }
@@ -134,14 +134,14 @@
 }
 
 .compIcon {
-    color: var(--brand-gold);
+    color: var(--color-gold);
 }
 
 .compTitleWrap h3 {
     margin: 0;
     font-size: 1.4rem;
     font-weight: 800;
-    color: white;
+    color: var(--text-primary);
 }
 
 .badgeActive {
@@ -159,10 +159,10 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
     margin-bottom: 32px;
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--surface-subtle);
     padding: 16px;
     border-radius: var(--radius-md);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
 }
 
 .metaBox {
@@ -173,35 +173,35 @@
 
 .metaBox span {
     font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
 .metaBox strong {
     font-size: 1.05rem;
-    color: white;
+    color: var(--text-primary);
     display: flex;
     align-items: center;
     gap: 6px;
 }
 
 .inlineIcon {
-    color: var(--brand-gold);
+    color: var(--color-gold);
 }
 
 .leaderboardPreview {
-    background: #0a0a0a;
+    background: var(--surface-subtle);
     border-radius: var(--radius-md);
     padding: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
 }
 
 .leaderboardPreview h4 {
     margin: 0 0 16px 0;
     font-size: 1rem;
-    color: rgba(255, 255, 255, 0.8);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
     padding-bottom: 8px;
 }
 
@@ -210,7 +210,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 12px 0;
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+    border-bottom: 1px dashed var(--border-strong);
 }
 
 .lbRow:last-child {
@@ -223,34 +223,34 @@
     align-items: center;
     gap: 12px;
     font-weight: 600;
-    color: white;
+    color: var(--text-primary);
 }
 
 .lbRank {
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--text-muted);
     font-family: monospace;
     font-size: 1.1rem;
 }
 
 .lbScore {
-    color: var(--brand-gold);
+    color: var(--color-gold);
     font-weight: 800;
 }
 
 .emptyCard {
     text-align: center;
     padding: 60px 20px;
-    background: #111;
+    background: var(--card-bg);
     border-radius: var(--radius-lg);
-    border: 1px dashed rgba(255, 255, 255, 0.2);
-    color: rgba(255, 255, 255, 0.4);
+    border: 1px dashed var(--border-strong);
+    color: var(--text-muted);
 }
 
 /* Right Col Cards */
 .actionCard,
 .historyCard {
-    background: #111;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--card-bg);
+    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     display: flex;
     flex-direction: column;
@@ -258,7 +258,7 @@
 
 .cardHeader {
     padding: 20px 24px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--border);
 }
 
 .cardHeader h2 {
@@ -272,7 +272,7 @@
 }
 
 .helpText {
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--text-secondary);
     font-size: 0.95rem;
     margin: 0 0 20px 0;
     line-height: 1.5;
@@ -288,16 +288,16 @@
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--text-muted);
 }
 
 .inputField {
     width: 100%;
     background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid var(--border);
     padding: 12px 16px;
     border-radius: var(--radius-md);
-    color: white;
+    color: var(--text-primary);
     font-size: 1rem;
 }
 
@@ -307,7 +307,7 @@
 
 .inputField:focus {
     outline: none;
-    border-color: var(--brand-gold);
+    border-color: var(--color-gold);
 }
 
 .userResultBadge {
@@ -347,7 +347,7 @@
 
 .btnAddMode {
     background: #10B981;
-    color: white;
+    color: #FFFFFF;
 }
 
 .btnDeductMode {
@@ -377,7 +377,7 @@
 .historyIconWrap {
     width: 32px;
     height: 32px;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--input-bg);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -403,7 +403,7 @@
 }
 
 .historyTop strong {
-    color: white;
+    color: var(--text-primary);
 }
 
 .ptsAdded {
@@ -419,13 +419,13 @@
 .historyReason {
     margin: 0 0 6px 0;
     font-size: 0.9rem;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--text-secondary);
     line-height: 1.4;
 }
 
 .historyDate {
     font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--text-muted);
 }
 
 /* Modals */
@@ -443,9 +443,9 @@
 
 .modalContent,
 .modalContentSmall {
-    background: #111;
+    background: var(--card-bg);
     border-radius: var(--radius-xl);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border);
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
     display: flex;
     flex-direction: column;
@@ -467,7 +467,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 24px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--border);
 }
 
 .modalHeader h2 {
@@ -479,12 +479,12 @@
 .closeBtn {
     background: none;
     border: none;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-secondary);
     cursor: pointer;
 }
 
 .closeBtn:hover {
-    color: white;
+    color: var(--text-primary);
 }
 
 .modalBody,
@@ -505,7 +505,7 @@
 
 .formGroup label {
     font-size: 0.9rem;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--text-secondary);
 }
 
 .dateGrid {
@@ -517,10 +517,10 @@
 .textArea {
     width: 100%;
     background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid var(--border);
     padding: 12px 16px;
     border-radius: var(--radius-md);
-    color: white;
+    color: var(--text-primary);
     font-size: 1rem;
     height: 100px;
     resize: none;
@@ -529,25 +529,25 @@
 
 .textArea:focus {
     outline: none;
-    border-color: var(--brand-gold);
+    border-color: var(--color-gold);
 }
 
 .targetLabel {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--input-bg);
     padding: 12px;
     border-radius: var(--radius-md);
     margin: 0 0 20px 0;
     font-size: 0.95rem;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--text-secondary);
 }
 
 .targetLabel strong {
-    color: white;
+    color: var(--text-primary);
 }
 
 .modalFooter {
     padding: 24px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid var(--border);
     display: flex;
     justify-content: flex-end;
     gap: 12px;
