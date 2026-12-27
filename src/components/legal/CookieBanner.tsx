@@ -26,11 +26,11 @@ export default function CookieBanner() {
         <div className={styles.banner}>
             <div className={styles.content}>
                 <Image
-                    src="/favicon.ico"
-                    alt="DAL"
-                    width={24}
-                    height={24}
-                    style={{ borderRadius: '50%' }}
+                    src="/dal-logo-light.png"
+                    alt="Drop Along Logistics"
+                    width={64}
+                    height={22}
+                    style={{ objectFit: 'contain', flexShrink: 0 }}
                 />
                 <p className={styles.text}>
                     DAL uses cookies to enhance your intelligence experience on our platform.{' '}

@@ -62,7 +62,7 @@ export default async function InvitePage({ params }: { params: { code: string } 
                     </div>
                 </div>
 
-                <Link href={`/auth/register?ref=${params.code}`} className={styles.primaryBtn}>
+                <Link href={`/signup?ref=${params.code}`} className={styles.primaryBtn}>
                     Accept Invite & Sign Up
                 </Link>
                 

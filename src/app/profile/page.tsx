@@ -9,7 +9,7 @@ export default async function ProfilePage() {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
 
     if (!user || authError) {
-        redirect('/auth/login');
+        redirect('/login');
     }
 
     // 2. Fetch profile data on server

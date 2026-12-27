@@ -249,8 +249,8 @@ export default function RegisterForm() {
                         }}
                     />
                     <label htmlFor="tos" className={styles.checkboxLabel}>
-                        I agree to the <Link href="/legal/terms" target="_blank">Terms of Service</Link> and{' '}
-                        <Link href="/legal/privacy" target="_blank">Privacy Policy</Link>
+                        I agree to the <Link href="/legal/terms" target="_blank" rel="noopener noreferrer">Terms of Service</Link> and{' '}
+                        <Link href="/legal/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>
                     </label>
                 </div>
                 {errors.tos && (
@@ -269,7 +269,7 @@ export default function RegisterForm() {
 
             <div className={styles.formFooter}>
                 Already have an account?
-                <Link href="/auth/login" className={styles.formLink}>Sign in</Link>
+                <Link href="/login" className={styles.formLink}>Sign in</Link>
             </div>
         </div>
     );

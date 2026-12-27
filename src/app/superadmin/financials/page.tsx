@@ -126,7 +126,7 @@ export default function FinancialsPage() {
                                         <td><span className={styles.badgeDisputed}>{d.status}</span></td>
                                         <td style={{ fontSize: '0.85rem' }}>{new Date(d.created_at).toLocaleDateString()}</td>
                                         <td>
-                                            <button className={styles.btnDetail} onClick={() => window.location.href = `/admin/orders?ref=${d.reference}`}>Moderate</button>
+                                            <button type="button" className={styles.btnDetail} onClick={() => window.location.href = `/admin?ref=${encodeURIComponent(d.reference)}`}>Moderate</button>
                                         </td>
                                     </tr>
                                 ))}

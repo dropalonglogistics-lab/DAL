@@ -19,10 +19,9 @@
     background: var(--card-bg);
     border: 1px solid var(--border);
     border-radius: 20px;
-    overflow: hidden;
+    overflow: clip;
     box-shadow: var(--shadow-lg);
     position: relative;
-    animation: fadeInUp 0.5s ease-out;
 }
 
 .architectCard::before {
@@ -441,8 +440,6 @@
 .previewSidebar {
     background: var(--glass-overlay);
     padding: 32px 28px;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     position: relative;
 }
 
@@ -458,7 +455,10 @@
 
 .stickyPreview {
     position: sticky;
-    top: 100px;
+    top: 88px;
+    max-height: calc(100vh - 112px);
+    overflow-y: auto;
+    padding-right: 4px;
 }
 
 .previewHeader {
@@ -614,6 +614,9 @@
     }
     .stickyPreview {
         position: static;
+        max-height: none;
+        overflow-y: visible;
+        padding-right: 0;
     }
 }
 
