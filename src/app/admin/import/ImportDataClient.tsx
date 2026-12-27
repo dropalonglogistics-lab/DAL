@@ -176,9 +176,17 @@ Choba,UNIPORT,Bus,30,150`}</pre>
                         <CheckCircle size={20} color="#22C55E" />
                         <strong>Import Complete</strong>
                     </div>
-                    <div style={{ display: 'flex', gap: '24px', fontSize: '0.9rem' }}>
-                        <span>✅ <strong>{result.success}</strong> routes imported</span>
-                        {result.failed > 0 && <span>❌ <strong>{result.failed}</strong> failed</span>}
+                    <div className="tabular-nums" style={{ display: 'flex', gap: '24px', fontSize: '0.9rem', flexWrap: 'wrap' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--success)' }}>
+                            <CheckCircle size={15} aria-hidden="true" />
+                            <strong>{result.success}</strong> routes imported
+                        </span>
+                        {result.failed > 0 && (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--error)' }}>
+                                <AlertCircle size={15} aria-hidden="true" />
+                                <strong>{result.failed}</strong> failed
+                            </span>
+                        )}
                     </div>
                     {result.errors.length > 0 && (
                         <div style={{ marginTop: '12px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>

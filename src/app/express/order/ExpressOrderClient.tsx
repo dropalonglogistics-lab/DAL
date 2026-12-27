@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { CheckCircle, MapPin, Package, ShieldAlert, CreditCard, ChevronRight, AlertCircle, ArrowLeft } from 'lucide-react';
+import { CheckCircle, MapPin, Package, ShieldAlert, CreditCard, ChevronRight, AlertCircle, ArrowLeft, FileText, Box, Briefcase, Truck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import InteractiveMapWrapper from '@/components/Map/InteractiveMapWrapper';
 import { submitExpressOrder } from './actions';
@@ -21,10 +21,10 @@ function getDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
 }
 
 const PACKAGE_SIZES = [
-    { id: 'envelope', name: 'Envelope/Doc', info: 'Bike or Keke', base: 500, icon: '📤' },
-    { id: 'small', name: 'Small parcel', info: 'Bike, Keke, Taxi', base: 800, icon: '📦' },
-    { id: 'large', name: 'Large parcel', info: 'Taxi or Keke', base: 1200, icon: '🎒' },
-    { id: 'xl', name: 'Extra large', info: 'Taxi only', base: 2000, icon: '🏋️' }
+    { id: 'envelope', name: 'Envelope / Doc', info: 'Bike or Keke', base: 500, icon: FileText },
+    { id: 'small', name: 'Small parcel', info: 'Bike, Keke, Taxi', base: 800, icon: Package },
+    { id: 'large', name: 'Large parcel', info: 'Taxi or Keke', base: 1200, icon: Box },
+    { id: 'xl', name: 'Extra large', info: 'Taxi only', base: 2000, icon: Truck }
 ];
 
 export default function ExpressOrderClient({ user, profile, perKmRate }: any) {
@@ -64,7 +64,7 @@ export default function ExpressOrderClient({ user, profile, perKmRate }: any) {
 
     useEffect(() => {
         if (!user && step === 1) {
-            toast('Please login to continue', { icon: '🔒' });
+            toast('Please sign in to continue');
             router.push(`/login?next=/express/order`);
         }
     }, [user, step]);
@@ -209,15 +209,34 @@ export default function ExpressOrderClient({ user, profile, perKmRate }: any) {
 
                         <div>
                             <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '10px' }}>Package Size (affects base fee)</label>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                                {PACKAGE_SIZES.map(p => (
-                                    <div key={p.id} onClick={() => setPkgSize(p.id)} style={{ padding: '14px', border: `2px solid ${pkgSize === p.id ? 'var(--color-gold)' : 'var(--border)'}`, borderRadius: '16px', cursor: 'pointer', background: pkgSize === p.id ? 'rgba(212,175,55,0.05)' : 'var(--bg-default)' }}>
-                                        <div style={{ fontSize: '1.5rem', marginBottom: '4px' }}>{p.icon}</div>
-                                        <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.95rem' }}>{p.name}</div>
-                                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Base: ₦{p.base.toLocaleString()}</div>
-                                        <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', marginTop: '4px' }}>{p.info}</div>
-                                    </div>
-                                ))}
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
+                                {PACKAGE_SIZES.map((p) => {
+                                    const PkgIcon = p.icon;
+                                    const selected = pkgSize === p.id;
+                                    return (
+                                        <button
+                                            key={p.id}
+                                            type="button"
+                                            onClick={() => setPkgSize(p.id)}
+                                            aria-pressed={selected}
+                                            style={{
+                                                textAlign: 'left',
+                                                padding: '14px',
+                                                border: `2px solid ${selected ? 'var(--color-gold)' : 'var(--border)'}`,
+                                                borderRadius: '14px',
+                                                cursor: 'pointer',
+                                                background: selected ? 'var(--warning-bg)' : 'var(--card-bg)',
+                                            }}
+                                        >
+                                            <div style={{ color: 'var(--color-gold)', marginBottom: '8px' }}>
+                                                <PkgIcon size={22} aria-hidden="true" />
+                                            </div>
+                                            <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.95rem' }}>{p.name}</div>
+                                            <div className="tabular-nums" style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Base: ₦{p.base.toLocaleString()}</div>
+                                            <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '4px' }}>{p.info}</div>
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </div>
 

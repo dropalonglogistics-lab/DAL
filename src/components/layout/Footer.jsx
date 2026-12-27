@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { Share2, MessageCircle, Camera } from 'lucide-react';
+import { Share2, MessageCircle, Camera, MapPin } from 'lucide-react';
 import styles from './Footer.module.css';
 
 const PLATFORM_LINKS = [
@@ -92,7 +92,8 @@ export default function Footer() {
                             © {new Date().getFullYear()} Drop Along Logistics. <span className={styles.hideMobile}>Nigeria&apos;s Intelligence Layer.</span>
                         </span>
                         <div className={styles.madeIn}>
-                            Designed in Port Harcourt 🇳🇬
+                            <MapPin size={14} aria-hidden="true" style={{ display: 'inline', verticalAlign: '-2px', marginRight: '6px' }} />
+                            Designed in Port Harcourt, Nigeria
                         </div>
                     </div>
                 </div>

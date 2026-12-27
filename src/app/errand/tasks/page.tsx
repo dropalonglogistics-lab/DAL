@@ -128,7 +128,17 @@ export default function ErrandTaskDetail() {
                                     disabled={receiptUploaded}
                                     style={{ borderColor: receiptUploaded ? 'var(--success)' : '' }}
                                 >
-                                    {receiptUploaded ? 'Receipt Uploaded ✓' : 'Select Photo'} <Camera size={18} style={{ marginLeft: '8px' }} />
+                                    {receiptUploaded ? (
+                                        <>
+                                            <CheckCircle2 size={16} aria-hidden="true" style={{ marginRight: '6px' }} />
+                                            <span>Receipt Uploaded</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span>Select Photo</span>
+                                            <Camera size={18} aria-hidden="true" style={{ marginLeft: '8px' }} />
+                                        </>
+                                    )}
                                 </Button>
                             </div>
                             <Button size="lg" disabled={!receiptUploaded} onClick={() => setStep(4)}>Submit Proof & Complete Task</Button>

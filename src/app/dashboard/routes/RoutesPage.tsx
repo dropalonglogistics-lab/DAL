@@ -131,9 +131,12 @@ export default function RoutesPage() {
                 )}
             </div>
 
-            <div style={{ padding: '14px 18px', background: 'rgba(201,162,39,0.06)', border: '1px solid rgba(201,162,39,0.2)', borderRadius: 12 }}>
-                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                    <strong style={{ color: 'var(--brand-gold)' }}>🔔 WhatsApp Alerts</strong> — Toggle alerts on a route to receive real-time traffic and hazard notifications direct to your WhatsApp. Premium users get instant priority alerts.
+            <div style={{ padding: '14px 18px', background: 'var(--warning-bg)', border: '1px solid var(--border)', borderRadius: 12 }}>
+                <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5, display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                    <Bell size={16} aria-hidden="true" style={{ color: 'var(--color-gold)', flexShrink: 0, marginTop: '2px' }} />
+                    <span>
+                        <strong style={{ color: 'var(--color-gold)' }}>WhatsApp Alerts</strong> — Toggle alerts on a route to receive real-time traffic and hazard notifications directly on WhatsApp. Premium users get instant priority alerts.
+                    </span>
                 </p>
             </div>
         </div>

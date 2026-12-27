@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { Map, Bike, ShoppingBag, Check } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
 import AuthLayout from '@/components/auth/AuthLayout';
 import styles from '@/components/auth/Auth.module.css';
@@ -173,36 +174,45 @@ export default function SignupPage() {
 
                         {/* USER TYPE SELECTION */}
                         <label className={styles.label}>WHICH BEST DESCRIBES YOU?</label>
-                        <div className={styles.userTypes}>
-                            <div 
+                        <div className={styles.userTypes} role="radiogroup" aria-label="Account type">
+                            <button
+                                type="button"
+                                role="radio"
+                                aria-checked={userType === 'user'}
                                 className={`${styles.typeCard} ${userType === 'user' ? styles.typeCardActive : ''}`}
                                 onClick={() => setUserType('user')}
                             >
-                                <div className={styles.typeIcon}>🗺</div>
+                                <div className={styles.typeIcon} aria-hidden="true"><Map size={22} /></div>
                                 <h4 className={styles.typeTitle}>Commuter</h4>
                                 <p className={styles.typeDesc}>Find routes and book deliveries</p>
-                                {userType === 'user' && <div className={styles.checkmark}>✓</div>}
-                            </div>
+                                {userType === 'user' && <div className={styles.checkmark} aria-hidden="true"><Check size={14} /></div>}
+                            </button>
 
-                            <div 
+                            <button
+                                type="button"
+                                role="radio"
+                                aria-checked={userType === 'rider'}
                                 className={`${styles.typeCard} ${userType === 'rider' ? styles.typeCardActive : ''}`}
                                 onClick={() => setUserType('rider')}
                             >
-                                <div className={styles.typeIcon}>🏍</div>
+                                <div className={styles.typeIcon} aria-hidden="true"><Bike size={22} /></div>
                                 <h4 className={styles.typeTitle}>Rider</h4>
                                 <p className={styles.typeDesc}>Deliver with DAL</p>
-                                {userType === 'rider' && <div className={styles.checkmark}>✓</div>}
-                            </div>
+                                {userType === 'rider' && <div className={styles.checkmark} aria-hidden="true"><Check size={14} /></div>}
+                            </button>
 
-                            <div 
+                            <button
+                                type="button"
+                                role="radio"
+                                aria-checked={userType === 'errand_worker'}
                                 className={`${styles.typeCard} ${userType === 'errand_worker' ? styles.typeCardActive : ''}`}
                                 onClick={() => setUserType('errand_worker')}
                             >
-                                <div className={styles.typeIcon}>🛍</div>
+                                <div className={styles.typeIcon} aria-hidden="true"><ShoppingBag size={22} /></div>
                                 <h4 className={styles.typeTitle}>Errand Worker</h4>
                                 <p className={styles.typeDesc}>Handle tasks and errands</p>
-                                {userType === 'errand_worker' && <div className={styles.checkmark}>✓</div>}
-                            </div>
+                                {userType === 'errand_worker' && <div className={styles.checkmark} aria-hidden="true"><Check size={14} /></div>}
+                            </button>
                         </div>
 
                         {error && <p className={styles.error}>{error}</p>}

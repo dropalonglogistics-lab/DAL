@@ -13,9 +13,9 @@ const PH_AREAS_TOP = [
 
 const SEVERITY_TABS = [
     { key: 'all', label: 'All', color: 'var(--text-secondary)' },
-    { key: 'critical', label: '🔴 Critical', color: '#ef4444' },
-    { key: 'warning', label: '🟡 Warning', color: '#f59e0b' },
-    { key: 'info', label: '🔵 Info', color: '#3b82f6' },
+    { key: 'critical', label: 'Critical', color: 'var(--error)' },
+    { key: 'warning', label: 'Warning', color: 'var(--warning)' },
+    { key: 'info', label: 'Info', color: '#2563EB' },
 ];
 
 type Alert = {
@@ -165,11 +165,11 @@ export default function AlertsPageClient() {
                                 onChange={e => setNewAlertType(e.target.value)}
                                 className={styles.select}
                             >
-                                <option value="traffic">🚦 Traffic</option>
-                                <option value="police">👮 Checkpoint</option>
-                                <option value="accident">⚠️ Accident</option>
-                                <option value="flooding">🌧️ Flooding</option>
-                                <option value="other">ℹ️ Other</option>
+                                <option value="traffic">Traffic</option>
+                                <option value="police">Checkpoint</option>
+                                <option value="accident">Accident</option>
+                                <option value="flooding">Flooding</option>
+                                <option value="other">Other</option>
                             </select>
                         </div>
                         <div className={styles.fieldGroup}>

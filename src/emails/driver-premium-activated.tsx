@@ -7,7 +7,6 @@ export default function DriverPremiumActivated() {
             <Body style={main}>
                 <Container style={container}>
                     <Section style={header}>
-                        <div style={carIcon}>🏎️</div>
                         <Text style={logo}>DAL Driver Pro</Text>
                     </Section>
                     <Text style={heading}>You are now a DAL Pro Driver</Text>

@@ -207,14 +207,31 @@ export default function TrackingClient({ initialOrder }: { initialOrder: any }) 
                 </div>
             </div>
 
-            {/* Confetti Overlay */}
+            {/* Delivery Complete Confirmation Banner */}
             {showConfetti && (
-                <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 1000, display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
-                    <div style={{ position: 'absolute', fontSize: '4rem', animation: 'floatUp 3s ease-out forwards', left: '20%' }}>🎉</div>
-                    <div style={{ position: 'absolute', fontSize: '5rem', animation: 'floatUp 4s ease-out forwards', left: '50%' }}>🚀</div>
-                    <div style={{ position: 'absolute', fontSize: '3rem', animation: 'floatUp 2.5s ease-out forwards', left: '80%' }}>✨</div>
-                    <div style={{ position: 'absolute', fontSize: '4rem', animation: 'floatUp 3.5s ease-out forwards', left: '35%' }}>📦</div>
-                    <style>{`@keyframes floatUp { 0% { transform: translateY(100vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; } }`}</style>
+                <div
+                    role="status"
+                    aria-live="polite"
+                    style={{
+                        position: 'fixed',
+                        bottom: '24px',
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                        zIndex: 1000,
+                        background: 'var(--brand-black)',
+                        color: 'var(--brand-gold-light)',
+                        padding: '12px 20px',
+                        borderRadius: 'var(--radius-full)',
+                        boxShadow: 'var(--shadow-lg)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        fontWeight: 700,
+                        fontSize: '0.9rem',
+                    }}
+                >
+                    <CheckCircle size={18} aria-hidden="true" />
+                    <span>Delivery completed successfully</span>
                 </div>
             )}
 

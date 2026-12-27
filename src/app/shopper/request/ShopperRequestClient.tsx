@@ -46,7 +46,7 @@ export default function ShopperRequestClient({ user, profile }: any) {
 
     useEffect(() => {
         if (!user && step === 1) {
-            toast('Please login to continue', { icon: '🔒' });
+            toast('Please sign in to continue');
             router.push(`/login?next=/shopper/request`);
         }
     }, [user, step, router]);

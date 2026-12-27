@@ -185,7 +185,7 @@ export default function BroadcastPage() {
             {showConfirm && (
                 <div className={styles.modalOverlay}>
                     <div className={styles.modal}>
-                        <h2>📡 Confirm Broadcast</h2>
+                        <h2>Confirm Broadcast</h2>
                         <p>You are about to send <strong>"{title}"</strong> via <strong>{channels.join(', ')}</strong> to:</p>
                         <div className={styles.recipientCount}>
                             {RECIPIENT_COUNTS[target].toLocaleString()} {target}

@@ -8,15 +8,16 @@ import AnalyticsTracker from '@/components/analytics/AnalyticsTracker';
 
 export const metadata: Metadata = {
     title: 'Drop Along Logistics (DAL)',
-    description: 'Intelligent Urban Routing & Mobility Platform',
+    description: 'Intelligent Urban Routing & Mobility Platform for Port Harcourt and beyond.',
     icons: { icon: '/dal-logo-light.png' },
 };
 
+/**
+ * Viewport configuration preserving pinch-to-zoom accessibility (WCAG 1.4.4).
+ */
 export const viewport: Viewport = {
     width: 'device-width',
     initialScale: 1,
-    maximumScale: 1,
-    userScalable: false,
 };
 
 export default function RootLayout({
@@ -27,23 +28,27 @@ export default function RootLayout({
     return (
         <html lang="en" suppressHydrationWarning>
             <head>
-                <script dangerouslySetInnerHTML={{
-                    __html: `
-                        (function() {
-                            try {
-                                var theme = localStorage.getItem('theme');
-                                var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                                if (theme === 'dark' || (!theme && prefersDark)) {
-                                    document.documentElement.classList.add('dark-mode');
-                                } else {
-                                    document.documentElement.classList.add('light-mode');
-                                }
-                            } catch (e) {}
-                        })();
-                    `
-                }} />
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html: `
+                            (function() {
+                                try {
+                                    var theme = localStorage.getItem('theme');
+                                    if (theme === 'dark') {
+                                        document.documentElement.classList.add('dark-mode');
+                                    } else {
+                                        document.documentElement.classList.add('light-mode');
+                                    }
+                                } catch (e) {}
+                            })();
+                        `,
+                    }}
+                />
             </head>
             <body className="antialiased">
+                <a href="#main-content" className="skip-link">
+                    Skip to main content
+                </a>
                 <PostHogProvider />
                 <OneSignalInit />
                 <AnalyticsTracker />

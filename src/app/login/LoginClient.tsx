@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/utils/supabase/client';
 import { login, signup, signOut } from './actions';
-import { Lock, Mail, User, AlertCircle, LogOut, CheckCircle2 } from 'lucide-react';
+import { Lock, Mail, User, AlertCircle, LogOut, CheckCircle2, Map, Bike, ShoppingCart, Car } from 'lucide-react';
 import styles from './login.module.css';
 
 export default function LoginClient() {
@@ -191,39 +191,39 @@ export default function LoginClient() {
                     )}
 
                     {isSignUp && (
-                        <div className={`${styles.radioGroup} ${styles.staggerEntry} ${styles.delay_3}`}>
-                            <div className={`${styles.radioCard} ${role === 'user' ? styles.active : ''}`} onClick={() => setRole('user')}>
-                                <div className={styles.emojiIcon}>🗺️</div>
+                        <div className={`${styles.radioGroup} ${styles.staggerEntry} ${styles.delay_3}`} role="radiogroup" aria-label="Account role">
+                            <button type="button" role="radio" aria-checked={role === 'user'} className={`${styles.radioCard} ${role === 'user' ? styles.active : ''}`} onClick={() => setRole('user')}>
+                                <div className={styles.emojiIcon} aria-hidden="true"><Map size={20} /></div>
                                 <div className={styles.radioBody}>
                                     <div className={styles.radioHeader}>Regular User</div>
-                                    <div className={styles.radioDesc}>Routes, alerts & deliveries</div>
+                                    <div className={styles.radioDesc}>Routes, alerts &amp; deliveries</div>
                                 </div>
-                                {role === 'user' && <CheckCircle2 className={styles.checkIcon} size={20} />}
-                            </div>
-                            <div className={`${styles.radioCard} ${role === 'rider' ? styles.active : ''}`} onClick={() => setRole('rider')}>
-                                <div className={styles.emojiIcon}>🏍️</div>
+                                {role === 'user' && <CheckCircle2 className={styles.checkIcon} size={20} aria-hidden="true" />}
+                            </button>
+                            <button type="button" role="radio" aria-checked={role === 'rider'} className={`${styles.radioCard} ${role === 'rider' ? styles.active : ''}`} onClick={() => setRole('rider')}>
+                                <div className={styles.emojiIcon} aria-hidden="true"><Bike size={20} /></div>
                                 <div className={styles.radioBody}>
                                     <div className={styles.radioHeader}>Delivery Rider</div>
                                     <div className={styles.radioDesc}>Earn delivering packages</div>
                                 </div>
-                                {role === 'rider' && <CheckCircle2 className={styles.checkIcon} size={20} />}
-                            </div>
-                            <div className={`${styles.radioCard} ${role === 'errand_worker' ? styles.active : ''}`} onClick={() => setRole('errand_worker')}>
-                                <div className={styles.emojiIcon}>🛒</div>
+                                {role === 'rider' && <CheckCircle2 className={styles.checkIcon} size={20} aria-hidden="true" />}
+                            </button>
+                            <button type="button" role="radio" aria-checked={role === 'errand_worker'} className={`${styles.radioCard} ${role === 'errand_worker' ? styles.active : ''}`} onClick={() => setRole('errand_worker')}>
+                                <div className={styles.emojiIcon} aria-hidden="true"><ShoppingCart size={20} /></div>
                                 <div className={styles.radioBody}>
                                     <div className={styles.radioHeader}>Errand Worker</div>
                                     <div className={styles.radioDesc}>Earn doing errands</div>
                                 </div>
-                                {role === 'errand_worker' && <CheckCircle2 className={styles.checkIcon} size={20} />}
-                            </div>
-                            <div className={`${styles.radioCard} ${role === 'driver' ? styles.active : ''}`} onClick={() => setRole('driver')}>
-                                <div className={styles.emojiIcon}>🚗</div>
+                                {role === 'errand_worker' && <CheckCircle2 className={styles.checkIcon} size={20} aria-hidden="true" />}
+                            </button>
+                            <button type="button" role="radio" aria-checked={role === 'driver'} className={`${styles.radioCard} ${role === 'driver' ? styles.active : ''}`} onClick={() => setRole('driver')}>
+                                <div className={styles.emojiIcon} aria-hidden="true"><Car size={20} /></div>
                                 <div className={styles.radioBody}>
                                     <div className={styles.radioHeader}>Driver</div>
-                                    <div className={styles.radioDesc}>Road intelligence & errand income</div>
+                                    <div className={styles.radioDesc}>Road intelligence &amp; errand income</div>
                                 </div>
-                                {role === 'driver' && <CheckCircle2 className={styles.checkIcon} size={20} />}
-                            </div>
+                                {role === 'driver' && <CheckCircle2 className={styles.checkIcon} size={20} aria-hidden="true" />}
+                            </button>
                         </div>
                     )}
 

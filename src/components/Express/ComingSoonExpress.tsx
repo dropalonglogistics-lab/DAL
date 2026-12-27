@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Package, Bike, Clock, CheckCircle } from 'lucide-react';
+import { Package, Bike, Clock, CheckCircle, Share2, MessageCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
+import styles from './ComingSoonExpress.module.css';
 
 export default function ComingSoonExpress() {
     const [name, setName] = useState('');
@@ -15,8 +16,8 @@ export default function ComingSoonExpress() {
 
     const fetchCount = () => {
         fetch('/api/waitlist?feature=f2')
-            .then(res => res.json())
-            .then(data => setCount(data.count))
+            .then((res) => res.json())
+            .then((data) => setCount(data.count || 0))
             .catch(() => {});
     };
 
@@ -28,103 +29,156 @@ export default function ComingSoonExpress() {
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!name || !phone || !email) return;
+        if (!name.trim() || !phone.trim() || !email.trim()) return;
         setLoading(true);
         try {
             const res = await fetch('/api/waitlist', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, phone, email, feature: 'f2' })
+                body: JSON.stringify({ name: name.trim(), phone: phone.trim(), email: email.trim(), feature: 'f2' }),
             });
             const data = await res.json();
             if (data.success) {
-                toast.success('Done! You are on the list.');
+                toast.success('You are on the DAL Express waitlist.');
                 setRegistered(true);
                 fetchCount();
+            } else if (data.message === 'You are already on the list!') {
+                toast.success('You are already on the waitlist.');
+                setRegistered(true);
             } else {
-                if (data.message === 'You are already on the list!') {
-                    toast.success('You are already on the list!');
-                    setRegistered(true);
-                } else {
-                    toast.error(data.message || 'Error occurred');
-                }
+                toast.error(data.message || 'Could not join the waitlist. Please try again.');
             }
-        } catch (err) {
-            toast.error('Network Error');
+        } catch {
+            toast.error('Network error. Please check your connection and try again.');
         } finally {
             setLoading(false);
         }
     };
 
-    const tweetText = encodeURIComponent("I just joined the waitlist for DAL Express! Same-hour delivery coming to Port Harcourt soon. 🚀 #DALExpress");
+    const shareText = encodeURIComponent(
+        'I just joined the waitlist for DAL Express — same-hour delivery across Port Harcourt. #DALExpress'
+    );
 
     return (
-        <div style={{ minHeight: '100vh', background: '#0D0D0D', color: '#FFF', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: '60px', paddingBottom: '60px', paddingLeft: '24px', paddingRight: '24px', fontFamily: '"Syne", sans-serif' }}>
-            
-            <Image src="/dal-logo-light.png" alt="DAL" width={100} height={30} style={{ objectFit: 'contain', marginBottom: '40px' }} />
+        <div className={styles.page}>
+            <Image
+                src="/dal-logo-light.png"
+                alt="Drop Along Logistics"
+                width={110}
+                height={32}
+                className={styles.logo}
+            />
 
-            <div style={{ background: 'var(--color-gold)', color: '#000', padding: '4px 12px', borderRadius: '100px', fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '24px' }}>
-                Coming Soon
-            </div>
+            <h1 className={styles.heading}>Same-Hour Delivery Across Port Harcourt.</h1>
 
-            <h1 style={{ fontSize: 'clamp(2rem, 5vw, 3.5rem)', fontWeight: 900, textAlign: 'center', maxWidth: '800px', lineHeight: 1.1, marginBottom: '16px' }}>
-                Same-Hour Delivery Across Port Harcourt. Soon.
-            </h1>
-            
-            <p style={{ fontSize: '1.2rem', color: 'rgba(255,255,255,0.6)', textAlign: 'center', maxWidth: '600px', marginBottom: '48px', fontFamily: '"Inter", sans-serif' }}>
-                DAL Express is almost ready. Be the first to know when it launches.
+            <p className={styles.lead}>
+                DAL Express is launching soon. Join the waitlist to get notified the moment dispatch opens in your area.
             </p>
 
-            <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap', justifyContent: 'center', marginBottom: '48px', fontFamily: '"Inter", sans-serif' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.05)', padding: '12px 20px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.1)' }}>
-                    <Bike size={20} color="var(--color-gold)" />
-                    <span>Bike & Keke riders across PH</span>
+            <div className={styles.highlights}>
+                <div className={styles.highlightItem}>
+                    <Bike size={18} className={styles.highlightIcon} aria-hidden="true" />
+                    <span>Bike and Keke riders across Port Harcourt</span>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.05)', padding: '12px 20px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.1)' }}>
-                    <Package size={20} color="var(--color-gold)" />
+                <div className={styles.highlightItem}>
+                    <Package size={18} className={styles.highlightIcon} aria-hidden="true" />
                     <span>Envelopes to large parcels</span>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.05)', padding: '12px 20px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.1)' }}>
-                    <Clock size={20} color="var(--color-gold)" />
-                    <span>Average delivery under 45 mins</span>
+                <div className={styles.highlightItem}>
+                    <Clock size={18} className={styles.highlightIcon} aria-hidden="true" />
+                    <span>Average delivery under 45 minutes</span>
                 </div>
             </div>
 
-            <div style={{ width: '100%', maxWidth: '400px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--color-gold)', borderRadius: '24px', padding: '32px', boxShadow: '0 16px 48px rgba(201,162,39,0.15)', fontFamily: '"Inter", sans-serif' }}>
+            <div className={styles.card}>
                 {registered ? (
-                    <div style={{ textAlign: 'center', padding: '20px 0' }}>
-                        <CheckCircle size={48} color="var(--color-gold)" style={{ margin: '0 auto 16px' }} />
-                        <h3 style={{ fontSize: '1.2rem', marginBottom: '8px', color: 'var(--color-gold)' }}>You&apos;re heavily requested!</h3>
-                        <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.9rem' }}>We&apos;ll notify you the minute DAL Express goes live.</p>
+                    <div className={styles.successState}>
+                        <CheckCircle size={44} className={styles.successIcon} aria-hidden="true" />
+                        <h2 className={styles.successTitle}>You are on the waitlist</h2>
+                        <p className={styles.successCopy}>
+                            We will notify you by email and SMS the moment DAL Express launches.
+                        </p>
                     </div>
                 ) : (
-                    <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                        <input type="text" placeholder="Full Name" required value={name} onChange={e=>setName(e.target.value)} disabled={loading} style={{ width: '100%', padding: '14px 16px', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#fff', fontSize: '1rem', outline: 'none' }} />
-                        <input type="tel" placeholder="Phone (+234)" required value={phone} onChange={e=>setPhone(e.target.value)} disabled={loading} style={{ width: '100%', padding: '14px 16px', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#fff', fontSize: '1rem', outline: 'none' }} />
-                        <input type="email" placeholder="Email Address" required value={email} onChange={e=>setEmail(e.target.value)} disabled={loading} style={{ width: '100%', padding: '14px 16px', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', color: '#fff', fontSize: '1rem', outline: 'none' }} />
-                        
-                        <button type="submit" disabled={loading} style={{ width: '100%', padding: '16px', background: 'var(--color-gold)', border: 'none', borderRadius: '12px', color: '#000', fontSize: '1.05rem', fontWeight: 700, cursor: 'pointer', marginTop: '8px' }}>
-                            {loading ? 'Joining...' : 'Notify Me First'}
+                    <form onSubmit={submit} className={styles.form}>
+                        <div className={styles.field}>
+                            <label htmlFor="express-name" className={styles.label}>Full Name</label>
+                            <input
+                                id="express-name"
+                                type="text"
+                                placeholder="e.g. Chinedu Okafor"
+                                required
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                disabled={loading}
+                                className={styles.input}
+                            />
+                        </div>
+                        <div className={styles.field}>
+                            <label htmlFor="express-phone" className={styles.label}>Phone Number</label>
+                            <input
+                                id="express-phone"
+                                type="tel"
+                                placeholder="+234 800 000 0000"
+                                required
+                                value={phone}
+                                onChange={(e) => setPhone(e.target.value)}
+                                disabled={loading}
+                                className={styles.input}
+                            />
+                        </div>
+                        <div className={styles.field}>
+                            <label htmlFor="express-email" className={styles.label}>Email Address</label>
+                            <input
+                                id="express-email"
+                                type="email"
+                                placeholder="you@example.com"
+                                required
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                disabled={loading}
+                                className={styles.input}
+                            />
+                        </div>
+
+                        <button type="submit" disabled={loading} className={styles.submitBtn}>
+                            {loading ? 'Joining waitlist...' : 'Notify Me at Launch'}
                         </button>
                     </form>
                 )}
 
-                <div style={{ textAlign: 'center', marginTop: '24px', fontSize: '0.9rem', color: 'rgba(255,255,255,0.5)' }}>
-                    Join <strong>{count}</strong> others already waiting
+                <div className={`${styles.waitlistCount} tabular-nums`}>
+                    Join <strong>{count.toLocaleString()}</strong> others already waiting
                 </div>
             </div>
 
-            <div style={{ marginTop: '48px', textAlign: 'center', fontFamily: '"Inter", sans-serif' }}>
-                <p style={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.6)', marginBottom: '16px' }}>Tell your friends</p>
-                <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-                    <a href={`https://wa.me/?text=${tweetText}`} target="_blank" rel="noreferrer" style={{ padding: '10px 20px', background: '#25D366', color: '#FFF', textDecoration: 'none', borderRadius: '100px', fontSize: '0.9rem', fontWeight: 600 }}>WhatsApp</a>
-                    <a href={`https://twitter.com/intent/tweet?text=${tweetText}`} target="_blank" rel="noreferrer" style={{ padding: '10px 20px', background: '#1DA1F2', color: '#FFF', textDecoration: 'none', borderRadius: '100px', fontSize: '0.9rem', fontWeight: 600 }}>Twitter</a>
+            <div className={styles.shareSection}>
+                <p className={styles.shareLabel}>Share with friends in Port Harcourt</p>
+                <div className={styles.shareActions}>
+                    <a
+                        href={`https://wa.me/?text=${shareText}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.shareBtn}
+                    >
+                        <MessageCircle size={16} aria-hidden="true" />
+                        <span>WhatsApp</span>
+                    </a>
+                    <a
+                        href={`https://twitter.com/intent/tweet?text=${shareText}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.shareBtn}
+                    >
+                        <Share2 size={16} aria-hidden="true" />
+                        <span>Share on X</span>
+                    </a>
                 </div>
             </div>
 
-            <div style={{ marginTop: 'auto', paddingTop: '60px', fontSize: '0.8rem', color: 'rgba(255,255,255,0.4)', fontFamily: '"Inter", sans-serif', textAlign: 'center' }}>
-                Already have DAL? Your account auto-upgrades when we launch.
-            </div>
+            <p className={styles.footnote}>
+                Already have a DAL account? Your profile upgrades automatically when DAL Express goes live.
+            </p>
         </div>
     );
 }

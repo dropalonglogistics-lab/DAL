@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { Lock } from 'lucide-react';
 import { createClient } from '@/utils/supabase/server';
 import CommunityClient from './CommunityClient';
 
@@ -124,30 +126,75 @@ export default async function CommunityPage() {
 
 function LockScreen() {
     return (
-        <div style={{
-            minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: '#0D0D0D',
-            flexDirection: 'column', gap: '24px', padding: '40px 20px', textAlign: 'center',
-        }}>
-            <div style={{ fontSize: '64px', lineHeight: 1 }}>🔒</div>
-            <div>
-                <h1 style={{ fontSize: 'clamp(2rem, 6vw, 3.2rem)', fontWeight: 900, color: '#FFFFFF', marginBottom: '12px', fontFamily: "'Syne', sans-serif" }}>
-                    Join the Community
-                </h1>
-                <p style={{ color: '#555555', fontSize: '1.05rem', maxWidth: '420px', lineHeight: 1.6, margin: '0 auto' }}>
-                    Sign in to see where you rank on DAL&apos;s leaderboard and contribute to Port Harcourt&apos;s intelligence layer.
-                </p>
+        <section
+            style={{
+                minHeight: 'calc(100vh - 140px)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'var(--background)',
+                padding: '48px 20px',
+                textAlign: 'center',
+            }}
+        >
+            <div
+                style={{
+                    maxWidth: '460px',
+                    width: '100%',
+                    background: 'var(--card-bg)',
+                    border: '1px solid var(--border)',
+                    borderRadius: 'var(--radius-xl)',
+                    padding: '40px 28px',
+                    boxShadow: 'var(--shadow-md)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: '20px',
+                }}
+            >
+                <div
+                    style={{
+                        width: '56px',
+                        height: '56px',
+                        borderRadius: 'var(--radius-full)',
+                        background: 'var(--surface-subtle)',
+                        border: '1px solid var(--border)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--color-gold)',
+                    }}
+                    aria-hidden="true"
+                >
+                    <Lock size={26} />
+                </div>
+                <div>
+                    <h1
+                        style={{
+                            fontSize: 'var(--text-2xl)',
+                            fontWeight: 800,
+                            color: 'var(--text-primary)',
+                            marginBottom: '10px',
+                            fontFamily: 'var(--font-display)',
+                        }}
+                    >
+                        Join the DAL Community
+                    </h1>
+                    <p
+                        style={{
+                            color: 'var(--text-secondary)',
+                            fontSize: 'var(--text-base)',
+                            lineHeight: 1.6,
+                            margin: 0,
+                        }}
+                    >
+                        Sign in to see where you rank on DAL&apos;s leaderboard and contribute to Port Harcourt&apos;s transit intelligence layer.
+                    </p>
+                </div>
+                <Link href="/login?next=/community" className="btn-premium">
+                    Sign In to Continue
+                </Link>
             </div>
-            <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', justifyContent: 'center' }}>
-                <a href="/auth/login?next=/community" style={{
-                    display: 'inline-flex', alignItems: 'center', gap: '8px',
-                    backgroundColor: '#C9A227', color: '#0D0D0D',
-                    padding: '14px 32px', borderRadius: '8px', fontWeight: 800, fontSize: '1rem',
-                    textDecoration: 'none', transition: 'opacity 0.2s',
-                }}>
-                    Sign In
-                </a>
-            </div>
-        </div>
+        </section>
     );
 }

@@ -5,10 +5,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Search, MapPin, Navigation, Loader, X } from 'lucide-react';
 import styles from './RouteSearch.module.css';
 
-const VEHICLE_ICONS: Record<string, string> = {
-    keke: '🛺', taxi: '🚕', shuttle: '🚐', 'keke bus': '🚐', bus: '🚌', bike: '🏍️', walk: '🚶',
-};
-
 type Area = string;
 
 function fuzzyMatch(query: string, areas: Area[]): Area[] {
@@ -104,8 +100,8 @@ export default function RouteSearch({ showTitle = true }: { showTitle?: boolean 
         items.length === 0 ? null : (
             <div className={styles.suggList}>
                 {items.map(a => (
-                    <button key={a} className={styles.suggItem} onMouseDown={() => onSelect(a)}>
-                        <MapPin size={12} style={{ flexShrink: 0, color: 'var(--color-gold)' }} />
+                    <button key={a} type="button" className={styles.suggItem} onMouseDown={() => onSelect(a)}>
+                        <MapPin size={12} aria-hidden="true" style={{ flexShrink: 0, color: 'var(--color-gold)' }} />
                         {a}
                     </button>
                 ))}

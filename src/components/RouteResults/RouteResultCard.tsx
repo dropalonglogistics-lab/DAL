@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, CreditCard, ChevronDown, ChevronUp } from 'lucide-react';
+import { Clock, CreditCard, ChevronDown, ChevronUp, Map, AlertTriangle } from 'lucide-react';
 import styles from './RouteResultCard.module.css';
 
 interface RouteResultProps {
@@ -93,9 +93,9 @@ export default function RouteResultCard({
             )}
 
             {!isExpanded && (
-                <div className={styles.expandBtn}>
-                    View full directions <ChevronDown size={14} />
-                </div>
+                <button type="button" className={styles.expandBtn} onClick={toggleExpand}>
+                    View full directions <ChevronDown size={14} aria-hidden="true" />
+                </button>
             )}
 
             {/* EXPANDED STATE */}
@@ -117,7 +117,10 @@ export default function RouteResultCard({
 
                     {detailed_directions && (
                         <div className={styles.section}>
-                            <h4 className={styles.sectionHeading}>Directions 🗺️</h4>
+                            <h4 className={styles.sectionHeading} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                                <Map size={14} aria-hidden="true" />
+                                <span>Directions</span>
+                            </h4>
                             <p className={styles.directionsContent}>
                                 {detailed_directions}
                             </p>
@@ -126,7 +129,10 @@ export default function RouteResultCard({
 
                     {tips_and_warnings && (
                         <div className={styles.section}>
-                            <h4 className={styles.sectionHeading}>Tips ⚠️</h4>
+                            <h4 className={styles.sectionHeading} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                                <AlertTriangle size={14} aria-hidden="true" />
+                                <span>Tips</span>
+                            </h4>
                             <div className={styles.tipsWrapper}>
                                 <p className={styles.tipsContent}>
                                     {tips_and_warnings}
@@ -135,23 +141,23 @@ export default function RouteResultCard({
                         </div>
                     )}
 
-                    <div className={styles.section} style={{ flexDirection: 'row', justifyContent: 'space-between', borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '16px' }}>
+                    <div className={styles.section} style={{ flexDirection: 'row', justifyContent: 'space-between', borderTop: '1px solid var(--border)', paddingTop: '16px' }}>
                         <div className={styles.section}>
                             <h4 className={styles.sectionHeading}>Fare Range</h4>
-                            <div className={styles.fareDetails}>
+                            <div className={`${styles.fareDetails} tabular-nums`}>
                                 ₦{formatPrice(fare_price_range_min)} – ₦{formatPrice(fare_price_range_max)}
                             </div>
                         </div>
                         <div className={styles.section} style={{ alignItems: 'flex-end' }}>
                             <h4 className={styles.sectionHeading}>Journey Time</h4>
-                            <div className={styles.timeDetails}>
+                            <div className={`${styles.timeDetails} tabular-nums`}>
                                 {estimated_travel_time_min}–{estimated_travel_time_max} minutes
                             </div>
                         </div>
                     </div>
 
-                    <button className={styles.expandBtn} onClick={() => toggleExpand()}>
-                        Collapse <ChevronUp size={14} />
+                    <button type="button" className={styles.expandBtn} onClick={toggleExpand}>
+                        Collapse <ChevronUp size={14} aria-hidden="true" />
                     </button>
                 </div>
             )}

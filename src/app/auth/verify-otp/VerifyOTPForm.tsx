@@ -95,7 +95,7 @@ export default function VerifyOTPForm() {
                 focusInput(0);
             } else {
                 setStatus('success');
-                setMessage('Email verified! Welcome to DAL 🎉');
+                setMessage('Email verified. Welcome to DAL.');
                 setTimeout(() => router.push('/welcome'), 1200);
             }
         } catch {

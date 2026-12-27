@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Card from '@/components/UI/Card';
 import Button from '@/components/UI/Button';
 import Badge from '@/components/UI/Badge';
-import { MapPin, Navigation2, Phone, MessageSquare, CheckCircle } from 'lucide-react';
+import { MapPin, Navigation2, Phone, MessageSquare, CheckCircle, Star } from 'lucide-react';
 
 export default function RiderActiveJob() {
     const [step, setStep] = useState(1); // 1 = Heading to Pickup, 2 = Arrived at Pickup, 3 = Heading to Dropoff, 4 = Delivered
@@ -84,12 +84,15 @@ export default function RiderActiveJob() {
                         </div>
                         <div>
                             <strong style={{ display: 'block', fontSize: '16px' }}>{job.customer.name}</strong>
-                            <span style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>★ {job.customer.rating}</span>
+                            <span className="tabular-nums" style={{ color: 'var(--text-secondary)', fontSize: '14px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                <Star size={14} fill="currentColor" style={{ color: 'var(--color-gold)' }} aria-hidden="true" />
+                                {job.customer.rating}
+                            </span>
                         </div>
                     </div>
                     <div style={{ display: 'flex', gap: '12px' }}>
-                        <Button variant="secondary" style={{ padding: '12px', borderRadius: '50%' }}><MessageSquare size={20} /></Button>
-                        <Button variant="secondary" style={{ padding: '12px', borderRadius: '50%' }}><Phone size={20} /></Button>
+                        <Button variant="secondary" aria-label="Message customer" style={{ padding: '12px', borderRadius: '50%' }}><MessageSquare size={20} aria-hidden="true" /></Button>
+                        <Button variant="secondary" aria-label="Call customer" style={{ padding: '12px', borderRadius: '50%' }}><Phone size={20} aria-hidden="true" /></Button>
                     </div>
                 </div>
 

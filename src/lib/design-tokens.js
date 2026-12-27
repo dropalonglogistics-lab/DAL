@@ -3,18 +3,19 @@ export const BRAND_BLACK = "#0D0D0D";
 export const BRAND_GOLD = "#C9A227";
 export const BRAND_GOLD_LIGHT = "#E8C84A";
 export const BRAND_GOLD_MUTED = "#F5E6A3";
-export const BRAND_OFF_WHITE = "#FAFAF7";
+export const BRAND_GOLD_CONTRAST = "#9A6700";
+export const BRAND_OFF_WHITE = "#F8F7F3";
 export const BRAND_SURFACE = "#FFFFFF";
 
 // ─── Text ─────────────────────────────────────────────────────
-export const TEXT_PRIMARY = "#0D0D0D";
-export const TEXT_SECONDARY = "#555555";
+export const TEXT_PRIMARY = "#141413";
+export const TEXT_SECONDARY = "#4D4B46";
 
 // ─── Borders & States ─────────────────────────────────────────
-export const BORDER = "#E0E0E0";
-export const SUCCESS = "#1A8C4E";
-export const WARNING = "#D97706";
-export const ERROR = "#C0392B";
+export const BORDER = "#E4E1D8";
+export const SUCCESS = "#16794B";
+export const WARNING = "#B45309";
+export const ERROR = "#B91C1C";
 
 // ─── Spacing (4 px increments) ────────────────────────────────
 export const SPACE_1 = "4px";

@@ -407,7 +407,7 @@ export default function PlatformSettingsPage() {
                                             <span className={styles.slider}></span>
                                         </div>
                                         <span className={styles.statusLabel} style={{ color: isLive ? 'var(--color-gold)' : 'var(--text-primary)' }}>
-                                            {isLive ? '🟡 LIVE' : 'Live'}
+                                            {isLive ? 'LIVE' : 'Live'}
                                         </span>
                                     </div>
                                 </div>
@@ -468,7 +468,7 @@ export default function PlatformSettingsPage() {
             {showLaunchModal && (
                 <div className={styles.modalOverlay} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <div style={{ background: 'var(--surface-card)', padding: '32px', borderRadius: '16px', maxWidth: '520px', width: '100%', border: '1px solid var(--color-primary)' }}>
-                        <h2 style={{ marginTop: 0, color: 'var(--color-gold)' }}>Confirm Massive Launch 🚀</h2>
+                        <h2 style={{ marginTop: 0, color: 'var(--color-gold)' }}>Confirm Feature Launch</h2>
                         <p>You are about to set <strong>{showLaunchModal === 'F2' ? 'Express Delivery' : 'Personal Shopper'}</strong> to LIVE.</p>
                         <div style={{ margin: '24px 0', padding: '16px', background: 'rgba(67, 97, 238, 0.1)', borderRadius: '8px' }}>
                             <strong>This action will instantly:</strong>

@@ -10,7 +10,7 @@ import { showToast } from '@/components/UI/Toast';
 import BVNVerifier from '@/components/Forms/BVNVerifier';
 import BankAccountVerifier from '@/components/Forms/BankAccountVerifier';
 import { RIVERS_STATE_AREAS } from '@/utils/locations';
-import { ArrowRight, ShoppingCart, Clock, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, ShoppingCart, Clock, CheckCircle2, Footprints, Bike, Navigation, Car, Ban } from 'lucide-react';
 
 const AVAILABILITY_OPTIONS = [
     'Early Morning 6am–10am',
@@ -30,12 +30,12 @@ const PREFERENCE_OPTIONS = [
 ];
 
 const TRANSPORT_OPTIONS = [
-    { id: 'foot', label: 'On Foot', icon: '🚶' },
-    { id: 'bicycle', label: 'Bicycle', icon: '🚲' },
-    { id: 'bike', label: 'Bike (motorcycle)', icon: '🏍️' },
-    { id: 'keke', label: 'Keke', icon: '🛺' },
-    { id: 'car', label: 'Personal Car', icon: '🚗' },
-    { id: 'none', label: 'None', icon: '❌' },
+    { id: 'foot', label: 'On Foot', icon: Footprints },
+    { id: 'bicycle', label: 'Bicycle', icon: Bike },
+    { id: 'bike', label: 'Bike (motorcycle)', icon: Bike },
+    { id: 'keke', label: 'Keke', icon: Navigation },
+    { id: 'car', label: 'Personal Car', icon: Car },
+    { id: 'none', label: 'None', icon: Ban },
 ];
 
 export default function BecomeAnErrandWorkerPage() {
@@ -279,20 +279,32 @@ export default function BecomeAnErrandWorkerPage() {
                         <div>
                             <label style={{ fontSize: '14px', fontWeight: 600, display: 'block', marginBottom: '12px' }}>Transport Available for Errands</label>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                                {TRANSPORT_OPTIONS.map(opt => (
-                                    <div
-                                        key={opt.id}
-                                        onClick={() => updateForm('transport', opt.label)}
-                                        style={{
-                                            padding: '12px', borderRadius: '12px', cursor: 'pointer', fontSize: '14px',
-                                            display: 'flex', alignItems: 'center', gap: '8px',
-                                            border: `1.5px solid ${formData.transport === opt.label ? 'var(--brand-gold)' : 'var(--border)'}`,
-                                            backgroundColor: formData.transport === opt.label ? 'rgba(201,162,39,0.1)' : 'transparent',
-                                        }}>
-                                        <span style={{ fontSize: '20px' }}>{opt.icon}</span>
-                                        <span style={{ fontWeight: formData.transport === opt.label ? 600 : 400 }}>{opt.label}</span>
-                                    </div>
-                                ))}
+                                {TRANSPORT_OPTIONS.map((opt) => {
+                                    const TransportIcon = opt.icon;
+                                    const isSelected = formData.transport === opt.label;
+                                    return (
+                                        <button
+                                            type="button"
+                                            key={opt.id}
+                                            aria-pressed={isSelected}
+                                            onClick={() => updateForm('transport', opt.label)}
+                                            style={{
+                                                padding: '12px',
+                                                borderRadius: '12px',
+                                                cursor: 'pointer',
+                                                fontSize: '14px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '8px',
+                                                border: `1.5px solid ${isSelected ? 'var(--color-gold)' : 'var(--border)'}`,
+                                                backgroundColor: isSelected ? 'var(--warning-bg)' : 'var(--card-bg)',
+                                            }}
+                                        >
+                                            <TransportIcon size={18} style={{ color: 'var(--color-gold)', flexShrink: 0 }} aria-hidden="true" />
+                                            <span style={{ fontWeight: isSelected ? 600 : 400 }}>{opt.label}</span>
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </div>
 

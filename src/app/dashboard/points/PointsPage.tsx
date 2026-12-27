@@ -1,15 +1,15 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Star, X, Gift, Check, ChevronRight } from 'lucide-react';
+import { Star, X, Gift, Check, ChevronRight, Sprout, Sparkles, Map, Shield, Trophy } from 'lucide-react';
 import styles from '../dashboard.module.css';
 
 const TIERS = [
-    { name: 'Community Member', min: 0, max: 499, color: '#6B7280', emoji: '🌱' },
-    { name: 'Contributor', min: 500, max: 1499, color: '#3B82F6', emoji: '✨' },
-    { name: 'Route Pioneer', min: 1500, max: 3999, color: '#10B981', emoji: '🗺️' },
-    { name: 'Traffic Guardian', min: 4000, max: 9999, color: '#8B5CF6', emoji: '🛡️' },
-    { name: 'DAL Champion', min: 10000, max: Infinity, color: '#C9A227', emoji: '🏆' },
+    { name: 'Community Member', min: 0, max: 499, color: '#6B7280', icon: Sprout },
+    { name: 'Contributor', min: 500, max: 1499, color: '#2563EB', icon: Sparkles },
+    { name: 'Route Pioneer', min: 1500, max: 3999, color: '#16794B', icon: Map },
+    { name: 'Traffic Guardian', min: 4000, max: 9999, color: '#7C3AED', icon: Shield },
+    { name: 'DAL Champion', min: 10000, max: Infinity, color: '#9A6700', icon: Trophy },
 ];
 
 const EARN_ACTIONS = [
@@ -92,17 +92,19 @@ export default function PointsPage() {
                 {/* Tier card */}
                 <div style={{ margin: '0 20px 20px', padding: '16px', background: `${tier.color}12`, border: `1.5px solid ${tier.color}30`, borderRadius: 12 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <span style={{ fontSize: '1.2rem' }}>{tier.emoji}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <span style={{ color: tier.color, display: 'inline-flex' }} aria-hidden="true">
+                                <tier.icon size={20} />
+                            </span>
                             <div>
                                 <div style={{ fontWeight: 800, color: tier.color }}>{tier.name}</div>
                                 <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Current tier</div>
                             </div>
                         </div>
                         {nextTier && (
-                            <div style={{ textAlign: 'right', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                            <div className="tabular-nums" style={{ textAlign: 'right', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                                 <strong style={{ color: 'var(--text-primary)' }}>{(nextTier.min - POINTS).toLocaleString()}</strong> pts to
-                                <div style={{ fontWeight: 700, color: nextTier.color }}>{nextTier.name} {nextTier.emoji}</div>
+                                <div style={{ fontWeight: 700, color: nextTier.color }}>{nextTier.name}</div>
                             </div>
                         )}
                     </div>
@@ -117,12 +119,29 @@ export default function PointsPage() {
 
                 {/* All tiers */}
                 <div style={{ padding: '0 20px 20px', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    {TIERS.map(t => (
-                        <div key={t.name} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 99, background: t.name === tier.name ? `${t.color}15` : 'transparent', border: `1px solid ${t.name === tier.name ? t.color + '40' : 'var(--border)'}` }}>
-                            <span style={{ fontSize: '0.8rem' }}>{t.emoji}</span>
-                            <span style={{ fontSize: '0.72rem', fontWeight: t.name === tier.name ? 700 : 500, color: t.name === tier.name ? t.color : 'var(--text-secondary)' }}>{t.name}</span>
-                        </div>
-                    ))}
+                    {TIERS.map((t) => {
+                        const TierIcon = t.icon;
+                        const isCurrent = t.name === tier.name;
+                        return (
+                            <div
+                                key={t.name}
+                                style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: 6,
+                                    padding: '4px 10px',
+                                    borderRadius: 99,
+                                    background: isCurrent ? `${t.color}15` : 'transparent',
+                                    border: `1px solid ${isCurrent ? `${t.color}40` : 'var(--border)'}`,
+                                }}
+                            >
+                                <TierIcon size={13} style={{ color: t.color }} aria-hidden="true" />
+                                <span style={{ fontSize: '0.72rem', fontWeight: isCurrent ? 700 : 500, color: isCurrent ? t.color : 'var(--text-secondary)' }}>
+                                    {t.name}
+                                </span>
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
 

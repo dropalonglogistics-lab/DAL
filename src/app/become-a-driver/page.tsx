@@ -10,13 +10,13 @@ import { showToast } from '@/components/UI/Toast';
 import BVNVerifier from '@/components/Forms/BVNVerifier';
 import BankAccountVerifier from '@/components/Forms/BankAccountVerifier';
 import { RIVERS_STATE_AREAS } from '@/utils/locations';
-import { ArrowRight, Info, ShieldCheck, Map, HandCoins } from 'lucide-react';
+import { ArrowRight, Info, ShieldCheck, Map, HandCoins, Navigation, Car, Bus } from 'lucide-react';
 
 const DRIVER_VEHICLE_TYPES = [
-    { id: 'keke', label: 'Keke', icon: '🛺' },
-    { id: 'taxi', label: 'Taxi', icon: '🚕' },
-    { id: 'shuttle', label: 'Keke bus', icon: '🚐' },
-    { id: 'bus', label: 'Bus', icon: '🚌' },
+    { id: 'keke', label: 'Keke', icon: Navigation },
+    { id: 'taxi', label: 'Taxi', icon: Car },
+    { id: 'shuttle', label: 'Keke bus', icon: Bus },
+    { id: 'bus', label: 'Bus', icon: Bus },
 ];
 
 export default function BecomeADriverPage() {
@@ -235,19 +235,34 @@ export default function BecomeADriverPage() {
 
                         <label style={{ fontSize: '14px', fontWeight: 600 }}>Vehicle Type</label>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                            {DRIVER_VEHICLE_TYPES.map(vt => (
-                                <div
-                                    key={vt.id}
-                                    onClick={() => updateForm('vehicleType', vt.id)}
-                                    style={{
-                                        border: `2px solid ${formData.vehicleType === vt.id ? 'var(--brand-gold)' : 'var(--border)'}`,
-                                        padding: '16px', borderRadius: '12px', cursor: 'pointer', textAlign: 'center', transition: 'all 0.2s',
-                                        backgroundColor: formData.vehicleType === vt.id ? 'rgba(201, 162, 39, 0.1)' : 'transparent'
-                                    }}>
-                                    <span style={{ fontSize: '32px' }}>{vt.icon}</span>
-                                    <div style={{ fontWeight: 600, marginTop: '8px' }}>{vt.label}</div>
-                                </div>
-                            ))}
+                            {DRIVER_VEHICLE_TYPES.map((vt) => {
+                                const VehicleIcon = vt.icon;
+                                const isSelected = formData.vehicleType === vt.id;
+                                return (
+                                    <button
+                                        type="button"
+                                        key={vt.id}
+                                        aria-pressed={isSelected}
+                                        onClick={() => updateForm('vehicleType', vt.id)}
+                                        style={{
+                                            border: `2px solid ${isSelected ? 'var(--color-gold)' : 'var(--border)'}`,
+                                            padding: '16px',
+                                            borderRadius: '12px',
+                                            cursor: 'pointer',
+                                            textAlign: 'center',
+                                            transition: 'all 0.2s',
+                                            backgroundColor: isSelected ? 'var(--warning-bg)' : 'var(--card-bg)',
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            alignItems: 'center',
+                                            gap: '8px',
+                                        }}
+                                    >
+                                        <VehicleIcon size={24} style={{ color: 'var(--color-gold)' }} aria-hidden="true" />
+                                        <span style={{ fontWeight: 600 }}>{vt.label}</span>
+                                    </button>
+                                );
+                            })}
                         </div>
 
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>

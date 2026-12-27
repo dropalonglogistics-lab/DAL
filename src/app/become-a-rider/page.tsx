@@ -10,13 +10,13 @@ import { showToast } from '@/components/UI/Toast';
 import BVNVerifier from '@/components/Forms/BVNVerifier';
 import BankAccountVerifier from '@/components/Forms/BankAccountVerifier';
 import { RIVERS_STATE_AREAS } from '@/utils/locations';
-import { ArrowRight, CheckCircle2, CloudUpload, FileText } from 'lucide-react';
+import { ArrowRight, CheckCircle2, CloudUpload, FileText, Bike, Navigation, Car } from 'lucide-react';
 
 const VEHICLE_TYPES = [
-    { id: 'bike', label: 'Bike', icon: '🏍️', requiresReg: true, requiresLicence: true },
-    { id: 'bicycle', label: 'Bicycle', icon: '🚲', requiresReg: false, requiresLicence: false },
-    { id: 'keke', label: 'Keke', icon: '🛺', requiresReg: true, requiresLicence: true },
-    { id: 'taxi', label: 'Taxi', icon: '🚕', requiresReg: true, requiresLicence: true },
+    { id: 'bike', label: 'Bike', icon: Bike, requiresReg: true, requiresLicence: true },
+    { id: 'bicycle', label: 'Bicycle', icon: Bike, requiresReg: false, requiresLicence: false },
+    { id: 'keke', label: 'Keke', icon: Navigation, requiresReg: true, requiresLicence: true },
+    { id: 'taxi', label: 'Taxi', icon: Car, requiresReg: true, requiresLicence: true },
 ];
 
 export default function BecomeARiderPage() {
@@ -254,19 +254,34 @@ export default function BecomeARiderPage() {
                         <h2 style={{ fontSize: '24px', fontWeight: 700, margin: 0 }}>Vehicle Details</h2>
 
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                            {VEHICLE_TYPES.map(vt => (
-                                <div
-                                    key={vt.id}
-                                    onClick={() => updateForm('vehicleType', vt.id)}
-                                    style={{
-                                        border: `2px solid ${formData.vehicleType === vt.id ? 'var(--brand-gold)' : 'var(--border)'}`,
-                                        padding: '16px', borderRadius: '12px', cursor: 'pointer', textAlign: 'center', transition: 'all 0.2s',
-                                        backgroundColor: formData.vehicleType === vt.id ? 'rgba(201, 162, 39, 0.1)' : 'transparent'
-                                    }}>
-                                    <span style={{ fontSize: '32px' }}>{vt.icon}</span>
-                                    <div style={{ fontWeight: 600, marginTop: '8px' }}>{vt.label}</div>
-                                </div>
-                            ))}
+                            {VEHICLE_TYPES.map((vt) => {
+                                const VehicleIcon = vt.icon;
+                                const isSelected = formData.vehicleType === vt.id;
+                                return (
+                                    <button
+                                        type="button"
+                                        key={vt.id}
+                                        aria-pressed={isSelected}
+                                        onClick={() => updateForm('vehicleType', vt.id)}
+                                        style={{
+                                            border: `2px solid ${isSelected ? 'var(--color-gold)' : 'var(--border)'}`,
+                                            padding: '16px',
+                                            borderRadius: '12px',
+                                            cursor: 'pointer',
+                                            textAlign: 'center',
+                                            transition: 'all 0.2s',
+                                            backgroundColor: isSelected ? 'var(--warning-bg)' : 'var(--card-bg)',
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            alignItems: 'center',
+                                            gap: '8px',
+                                        }}
+                                    >
+                                        <VehicleIcon size={24} style={{ color: 'var(--color-gold)' }} aria-hidden="true" />
+                                        <span style={{ fontWeight: 600 }}>{vt.label}</span>
+                                    </button>
+                                );
+                            })}
                         </div>
 
                         {selectedVehicle?.requiresReg && (

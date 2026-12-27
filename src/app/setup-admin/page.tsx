@@ -76,7 +76,7 @@ export default async function SetupAdminPage() {
 
                 {isMissingColumn ? (
                     <div style={{ background: '#FFF7ED', border: '1px solid #F97316', padding: '20px', borderRadius: '8px', marginBottom: '20px' }}>
-                        <h3 style={{ color: '#EA580C', marginTop: 0 }}>⚠️ Database Update Required</h3>
+                        <h3 style={{ color: '#EA580C', marginTop: 0 }}>Database Update Required</h3>
                         <p>The <code>is_admin</code> column is missing from your database.</p>
                         <p><strong>You must run this SQL in your Supabase Dashboard:</strong></p>
                         <pre style={{ background: '#1E293B', color: '#F8FAFC', padding: '15px', borderRadius: '4px', overflowX: 'auto' }}>
@@ -117,7 +117,7 @@ NOTIFY pgrst, 'reload schema';`}
     if (finalProfile?.is_admin) {
         return (
             <div style={{ padding: '40px', maxWidth: '600px', margin: '0 auto', fontFamily: 'system-ui', textAlign: 'center' }}>
-                <h1 style={{ color: '#16A34A', fontSize: '3rem', marginBottom: '10px' }}>🎉 Success!</h1>
+                <h1 style={{ color: 'var(--success)', fontSize: '2.5rem', marginBottom: '10px', fontFamily: 'var(--font-display)' }}>Admin Setup Complete</h1>
                 <h2 style={{ color: '#0F172A' }}>You are now an Admin.</h2>
                 <p style={{ fontSize: '1.2rem', color: '#64748B', marginBottom: '40px' }}>
                     Your account <strong>{user.email}</strong> has been promoted.

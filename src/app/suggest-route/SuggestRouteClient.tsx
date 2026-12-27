@@ -7,17 +7,17 @@ import {
     MapPin, Navigation, Info, 
     Clock, Wallet, Plus, Trash2,
     Zap, Award, ShieldCheck, User as UserIcon,
-    Eye, Car
+    Eye, Car, Bus, Bike
 } from 'lucide-react';
 import RouteResultCard from '@/components/RouteResults/RouteResultCard';
 import styles from './suggest-route.module.css';
 
 const VEHICLE_OPTIONS = [
-    { id: 'keke', label: 'Keke', icon: '🛺' },
-    { id: 'keke bus', label: 'Keke Bus', icon: '🚐' },
-    { id: 'bus', label: 'Bus', icon: '🚌' },
-    { id: 'taxi', label: 'Taxi', icon: '🚕' },
-    { id: 'bike', label: 'Bike', icon: '🏍️' }
+    { id: 'keke', label: 'Keke', icon: Navigation },
+    { id: 'keke bus', label: 'Keke Bus', icon: Bus },
+    { id: 'bus', label: 'Bus', icon: Bus },
+    { id: 'taxi', label: 'Taxi', icon: Car },
+    { id: 'bike', label: 'Bike', icon: Bike }
 ];
 
 interface Stop {
@@ -312,17 +312,24 @@ export default function SuggestRouteClient() {
                             <div className={styles.field}>
                                 <label><Car size={12} /> Vehicle Types (select all that apply)</label>
                                 <div className={styles.vehicleGrid}>
-                                    {VEHICLE_OPTIONS.map(v => (
-                                        <button 
-                                            key={v.id} 
-                                            type="button"
-                                            className={`${styles.vehicleChip} ${selectedVehicles.includes(v.id) ? styles.selected : ''}`}
-                                            onClick={() => toggleVehicle(v.id)}
-                                        >
-                                            <span className={styles.chipIcon}>{v.icon}</span>
-                                            <span className={styles.chipLabel}>{v.label}</span>
-                                        </button>
-                                    ))}
+                                    {VEHICLE_OPTIONS.map((v) => {
+                                        const VehicleIcon = v.icon;
+                                        const isSelected = selectedVehicles.includes(v.id);
+                                        return (
+                                            <button
+                                                key={v.id}
+                                                type="button"
+                                                aria-pressed={isSelected}
+                                                className={`${styles.vehicleChip} ${isSelected ? styles.selected : ''}`}
+                                                onClick={() => toggleVehicle(v.id)}
+                                            >
+                                                <span className={styles.chipIcon} aria-hidden="true">
+                                                    <VehicleIcon size={16} />
+                                                </span>
+                                                <span className={styles.chipLabel}>{v.label}</span>
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                                 {errors.vehicles && <span className={styles.errorText}>{errors.vehicles}</span>}
                             </div>

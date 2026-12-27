@@ -110,7 +110,7 @@ export default function DashboardOverview({
             <div className={styles.greetingRow}>
                 <div>
                     <h1 className={styles.greeting}>
-                        {getGreeting()}, {firstName} 👋
+                        {getGreeting()}, {firstName}
                     </h1>
                     <p className={styles.greetingDate}>{formatDate()}</p>
                 </div>

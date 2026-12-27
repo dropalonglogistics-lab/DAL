@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/utils/supabase/client';
-import { Map, Zap, ShoppingBag, ArrowRight, CheckCircle } from 'lucide-react';
+import { Map, Zap, ShoppingBag, ArrowRight, CheckCircle, MapPin, AlertTriangle, Users } from 'lucide-react';
 import styles from './welcome.module.css';
 
 export default function WelcomeWizard() {
@@ -65,7 +65,7 @@ export default function WelcomeWizard() {
                         <div className={styles.heroBox}>
                             <div className={styles.cityAnim} />
                         </div>
-                        <h1 className={styles.title}>Welcome to DAL, {name || 'Explorer'}! 👋</h1>
+                        <h1 className={styles.title}>Welcome to DAL, {name || 'Explorer'}</h1>
                         <p className={styles.subtitle}>
                             Port Harcourt's fastest growing intelligence layer for urban mobility. Connect, ride, or order instantly.
                         </p>
@@ -145,28 +145,28 @@ export default function WelcomeWizard() {
 
                         <div className={styles.pointsList}>
                             <div className={styles.pointItem}>
-                                <div>📍</div>
+                                <div aria-hidden="true" style={{ color: 'var(--color-gold)' }}><MapPin size={20} /></div>
                                 <div>
                                     <h4 className={styles.pointTarget}>Suggest a new Route</h4>
-                                    <span style={{fontSize: '0.85rem', color: '#888'}}>Every validated route gets approved.</span>
+                                    <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Every validated route gets approved.</span>
                                 </div>
-                                <div className={styles.pointVal}>+10 pts</div>
+                                <div className={`${styles.pointVal} tabular-nums`}>+10 pts</div>
                             </div>
                             <div className={styles.pointItem}>
-                                <div>⚠️</div>
+                                <div aria-hidden="true" style={{ color: 'var(--color-gold)' }}><AlertTriangle size={20} /></div>
                                 <div>
                                     <h4 className={styles.pointTarget}>Submit a Road Alert</h4>
-                                    <span style={{fontSize: '0.85rem', color: '#888'}}>Traffic or hazard warnings.</span>
+                                    <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Traffic or hazard warnings.</span>
                                 </div>
-                                <div className={styles.pointVal}>+5 pts</div>
+                                <div className={`${styles.pointVal} tabular-nums`}>+5 pts</div>
                             </div>
                             <div className={styles.pointItem}>
-                                <div>🤝</div>
+                                <div aria-hidden="true" style={{ color: 'var(--color-gold)' }}><Users size={20} /></div>
                                 <div>
                                     <h4 className={styles.pointTarget}>Refer a Friend</h4>
-                                    <span style={{fontSize: '0.85rem', color: '#888'}}>When they make their first order.</span>
+                                    <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>When they make their first order.</span>
                                 </div>
-                                <div className={styles.pointVal}>+100 pts</div>
+                                <div className={`${styles.pointVal} tabular-nums`}>+100 pts</div>
                             </div>
                         </div>
 

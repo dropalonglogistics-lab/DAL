@@ -7,7 +7,6 @@ export default function PremiumActivated() {
             <Body style={main}>
                 <Container style={container}>
                     <Section style={header}>
-                        <div style={crownIcon}>👑</div>
                         <Text style={logo}>DAL Premium</Text>
                     </Section>
                     <Text style={heading}>Welcome to the Platinum Tier</Text>

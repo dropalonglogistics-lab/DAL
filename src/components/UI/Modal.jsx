@@ -1,15 +1,12 @@
 'use client';
 
-import React, { useEffect, useCallback } from 'react';
-
-const sizeMap = {
-    sm: '400px',
-    md: '520px',
-    lg: '720px',
-    xl: '960px'
-};
+import React, { useEffect, useCallback, useId } from 'react';
+import { X } from 'lucide-react';
+import styles from './Modal.module.css';
 
 export default function Modal({ isOpen, onClose, title, children, size = 'md', style = {} }) {
+    const titleId = useId();
+
     const handleKeyDown = useCallback(
         (e) => {
             if (e.key === 'Escape') onClose?.();
@@ -30,99 +27,34 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md', s
 
     if (!isOpen) return null;
 
-    return (
-        <div
-            style={{
-                position: 'fixed',
-                inset: 0,
-                zIndex: 10000,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '16px',
-            }}
-            onClick={onClose}
-        >
-            {/* Backdrop */}
-            <div
-                style={{
-                    position: 'absolute',
-                    inset: 0,
-                    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                    backdropFilter: 'blur(6px)',
-                    WebkitBackdropFilter: 'blur(6px)',
-                }}
-            />
+    const sizeClass = styles[size] || styles.md;
 
-            {/* Panel */}
+    return (
+        <div className={styles.overlay} onClick={onClose}>
+            <div className={styles.backdrop} aria-hidden="true" />
             <div
                 role="dialog"
                 aria-modal="true"
+                aria-labelledby={title ? titleId : undefined}
                 onClick={(e) => e.stopPropagation()}
-                style={{
-                    position: 'relative',
-                    backgroundColor: 'var(--brand-surface)',
-                    borderRadius: '16px',
-                    padding: '24px',
-                    maxWidth: sizeMap[size] || sizeMap.md,
-                    width: '100%',
-                    boxShadow: 'var(--shadow-lg)',
-                    animation: 'fadeInUp 0.25s ease-out',
-                    ...style,
-                }}
+                className={`${styles.panel} ${sizeClass}`}
+                style={style}
             >
-                {/* Header */}
-                <div
-                    style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        marginBottom: '16px',
-                    }}
-                >
+                <div className={styles.header}>
                     {title && (
-                        <h3
-                            style={{
-                                fontSize: '18px',
-                                fontWeight: 700,
-                                color: 'var(--text-primary)',
-                                fontFamily: 'var(--font-display), sans-serif',
-                                margin: 0,
-                            }}
-                        >
+                        <h3 id={titleId} className={styles.title}>
                             {title}
                         </h3>
                     )}
                     <button
+                        type="button"
                         onClick={onClose}
                         aria-label="Close modal"
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '32px',
-                            height: '32px',
-                            borderRadius: '50%',
-                            border: 'none',
-                            background: 'var(--brand-off-white)',
-                            cursor: 'pointer',
-                            fontSize: '18px',
-                            color: 'var(--text-secondary)',
-                            transition: 'all 0.2s',
-                            marginLeft: 'auto',
-                        }}
-                        onMouseEnter={(e) => {
-                            e.currentTarget.style.background = 'var(--border)';
-                        }}
-                        onMouseLeave={(e) => {
-                            e.currentTarget.style.background = 'var(--brand-off-white)';
-                        }}
+                        className={styles.closeBtn}
                     >
-                        ✕
+                        <X size={18} aria-hidden="true" />
                     </button>
                 </div>
-
-                {/* Body */}
                 {children}
             </div>
         </div>

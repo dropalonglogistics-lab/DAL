@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Map, AlertTriangle, Users } from 'lucide-react';
 import styles from '@/app/page.module.css';
 
 interface Stats {
@@ -26,37 +27,39 @@ export default function LiveStatsRow() {
 
     useEffect(() => {
         fetchStats();
-        const interval = setInterval(fetchStats, 60000); // Update every 60 seconds
+        const interval = setInterval(fetchStats, 60000);
         return () => clearInterval(interval);
     }, []);
 
     if (!stats) {
-        return <div className={styles.statsRowPlaceholder} />;
+        return <div className={styles.statsRowPlaceholder} aria-hidden="true" />;
     }
 
     return (
         <div className={styles.statsRow}>
             <div className={styles.statItem}>
-                <span className={styles.statIcon}>🗺️</span>
-                <span className={styles.statText}>
-                    <strong>{stats.verifiedCount}</strong> verified routes
+                <Map size={15} className={styles.statIcon} aria-hidden="true" />
+                <span className={`${styles.statText} tabular-nums`}>
+                    <strong>{stats.verifiedCount.toLocaleString()}</strong> verified routes
                 </span>
             </div>
-            <span className={styles.statDot}>·</span>
+            <span className={styles.statDot} aria-hidden="true">·</span>
             <div className={styles.statItem}>
-                <span className={styles.statIcon}>⚠️</span>
-                <span className={styles.statText}>
-                    <strong>{stats.alertCount}</strong> alerts today
+                <AlertTriangle size={15} className={styles.statIcon} aria-hidden="true" />
+                <span className={`${styles.statText} tabular-nums`}>
+                    <strong>{stats.alertCount.toLocaleString()}</strong> alerts today
                 </span>
             </div>
-            <span className={stats.memberCount > 0 ? styles.statDot : styles.hidden}>·</span>
             {stats.memberCount > 0 && (
-                <div className={styles.statItem}>
-                    <span className={styles.statIcon}>👥</span>
-                    <span className={styles.statText}>
-                        <strong>{stats.memberCount.toLocaleString()}</strong> members
-                    </span>
-                </div>
+                <>
+                    <span className={styles.statDot} aria-hidden="true">·</span>
+                    <div className={styles.statItem}>
+                        <Users size={15} className={styles.statIcon} aria-hidden="true" />
+                        <span className={`${styles.statText} tabular-nums`}>
+                            <strong>{stats.memberCount.toLocaleString()}</strong> members
+                        </span>
+                    </div>
+                </>
             )}
         </div>
     );

@@ -50,8 +50,14 @@ export default function DashboardLayout({ children }) {
                     {/* Top bar (Sub-header) */}
                     <header className={styles.topBar}>
                         <div className={styles.topBarLeft}>
-                            <button className={styles.mobileMenuBtn} onClick={() => setIsSidebarOpen(true)}>
-                                <Menu size={20} />
+                            <button
+                                type="button"
+                                className={styles.mobileMenuBtn}
+                                onClick={() => setIsSidebarOpen(true)}
+                                aria-label="Open navigation menu"
+                                aria-expanded={isSidebarOpen}
+                            >
+                                <Menu size={20} aria-hidden="true" />
                             </button>
                             <Breadcrumb pathname={pathname} />
                         </div>
@@ -61,7 +67,7 @@ export default function DashboardLayout({ children }) {
                     </header>
 
                     {/* Page content */}
-                    <main className={styles.dashboardContent}>
+                    <main id="main-content" className={styles.dashboardContent}>
                         {children}
                     </main>
                 </div>

@@ -22,7 +22,7 @@ export default function DeliveryUpdate({ refCode = 'EXP-123', status = 'In Progr
                             const isCurrent = stage === status;
                             return (
                                 <Text key={idx} style={isCurrent ? timelineCurrent : timelineDef}>
-                                    {idx + 1}. {stage} {isCurrent && '📍'}
+                                    {idx + 1}. {stage} {isCurrent ? '(Current)' : ''}
                                 </Text>
                             );
                         })}
@@ -39,7 +39,7 @@ const header = { padding: '20px', textAlign: 'center' as const };
 const logo = { fontSize: '24px', fontWeight: 'bold' };
 const heading = { fontSize: '20px', fontWeight: 'bold', padding: '0 20px' };
 const paragraph = { margin: '20px 0 10px', fontSize: '15px', padding: '0 20px', fontWeight: 'bold' };
-const statusBox = { padding: '20px', backgroundColor: '#fffbe6', margin: '0 20px', borderRadius: '8px', borderLeft: '4px solid #C9A227' };
+const statusBox = { padding: '20px', backgroundColor: '#fffbe6', margin: '0 20px', borderRadius: '8px', border: '1px solid #C9A227' };
 const statusText = { fontSize: '14px', margin: 0, color: '#666' };
 const statusHighlight = { fontSize: '22px', fontWeight: 'bold', margin: '8px 0 0', color: '#C9A227' };
 const timeline = { padding: '0 20px' };
