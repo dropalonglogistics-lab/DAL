@@ -1,11 +1,12 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
 import { 
     Search, Map, Navigation, User, Calendar, 
     ThumbsUp, Eye, Check, X, AlertCircle, 
     Save, Trash2, Plus, Clock, Wallet, Car,
-    ChevronDown, ChevronUp, History, ShieldCheck
+    ChevronDown, ChevronUp, History, ShieldCheck, Edit
 } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
 import { updateRouteDetails, updateRouteStatus, approveRoute } from '../actions';
@@ -258,9 +259,14 @@ export default function AdminRoutesPage() {
                                     </div>
                                 </td>
                                 <td>
-                                    <button className={styles.actionBtn} onClick={() => handleReview(route)}>
-                                        <Eye size={16} /> Review
-                                    </button>
+                                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                        <button type="button" className={styles.actionBtn} onClick={() => handleReview(route)}>
+                                            <Eye size={15} aria-hidden="true" /> Review
+                                        </button>
+                                        <Link href={`/admin/routes/${route.id}/edit`} className={styles.actionBtn}>
+                                            <Edit size={15} aria-hidden="true" /> Edit
+                                        </Link>
+                                    </div>
                                 </td>
                             </tr>
                         )) : (

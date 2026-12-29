@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Share2, MessageCircle, Camera, MapPin } from 'lucide-react';
+import { getWhatsAppLink } from '@/utils/whatsapp';
 import styles from './Footer.module.css';
 
 const PLATFORM_LINKS = [
@@ -59,7 +60,7 @@ export default function Footer() {
                             <a href="https://instagram.com/dropalong" target="_blank" rel="noopener noreferrer" className={styles.socialIcon} aria-label="Instagram">
                                 <Camera size={18} />
                             </a>
-                            <a href="https://wa.me/2348000000000" target="_blank" rel="noopener noreferrer" className={styles.socialIcon} aria-label="WhatsApp">
+                            <a href={getWhatsAppLink('Hi DAL')} target="_blank" rel="noopener noreferrer" className={styles.socialIcon} aria-label="WhatsApp">
                                 <MessageCircle size={18} />
                             </a>
                         </div>

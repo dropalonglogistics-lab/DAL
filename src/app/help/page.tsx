@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import styles from '@/app/content-pages.module.css';
 import { ChevronDown, ChevronUp, MessageCircle } from 'lucide-react';
+import { getWhatsAppLink } from '@/utils/whatsapp';
 
 const FAQ_ITEMS = [
     {
@@ -70,8 +72,8 @@ export default function HelpPage() {
                     <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px' }}>Still have questions?</h3>
                     <p style={{ fontSize: '14px', color: '#666', marginBottom: '24px' }}>Our support team is active on WhatsApp and Email 24/7.</p>
                     <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-                        <a href="/contact" style={{ background: '#C9A227', color: '#0D0D0D', padding: '10px 24px', borderRadius: '8px', fontWeight: 700, textDecoration: 'none', fontSize: '14px' }}>Contact Support</a>
-                        <a href="https://wa.me/2348000000000" style={{ border: '0.5px solid #333', color: '#FFFFFF', padding: '10px 24px', borderRadius: '8px', fontWeight: 700, textDecoration: 'none', fontSize: '14px' }}>Chat on WhatsApp</a>
+                        <Link href="/contact" style={{ background: 'var(--brand-gold)', color: 'var(--brand-black)', padding: '10px 24px', borderRadius: '8px', fontWeight: 700, textDecoration: 'none', fontSize: '14px' }}>Contact Support</Link>
+                        <a href={getWhatsAppLink('Hi DAL')} target="_blank" rel="noopener noreferrer" style={{ border: '1px solid var(--border-strong)', color: 'var(--text-primary)', background: 'var(--card-bg)', padding: '10px 24px', borderRadius: '8px', fontWeight: 700, textDecoration: 'none', fontSize: '14px' }}>Chat on WhatsApp</a>
                     </div>
                 </div>
             </div>

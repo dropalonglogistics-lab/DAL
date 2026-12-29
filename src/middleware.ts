@@ -43,7 +43,17 @@ export async function middleware(request: NextRequest) {
 
     const { pathname, searchParams } = request.nextUrl;
 
-    // 1. Disable /setup-admin unless explicitly enabled via environment variable
+    // 1. Temporarily hide Premium pages (keep code intact for later launch)
+    if (
+        pathname === '/premium' ||
+        pathname.startsWith('/premium/') ||
+        pathname === '/driver-premium' ||
+        pathname.startsWith('/driver-premium/')
+    ) {
+        return NextResponse.redirect(new URL('/', request.url));
+    }
+
+    // 2. Disable /setup-admin unless explicitly enabled via environment variable
     if (pathname === '/setup-admin' || pathname.startsWith('/setup-admin/')) {
         if (process.env.ENABLE_ADMIN_SETUP !== 'true') {
             return NextResponse.redirect(new URL('/profile', request.url));

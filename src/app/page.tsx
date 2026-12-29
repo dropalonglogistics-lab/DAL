@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, MessageCircle, Bus, Car, Bike, Navigation } from 'lucide-react';
 import CityGrid from '@/components/Visuals/CityGrid';
+import { getWhatsAppLink } from '@/utils/whatsapp';
 import styles from './page.module.css';
 
 const TRANSIT_MODES = [
@@ -133,18 +134,18 @@ export default function HomePage() {
                     <div>
                         <h2 className={styles.whatsappTitle}>DAL is also on WhatsApp</h2>
                         <p className={styles.whatsappSub}>
-                            Access routes and road alerts in one chat.{' '}
-                            <strong className={styles.whatsappAccent}>Full access — Premium feature.</strong>
+                            Search routes, check live road alerts, and track deliveries in one chat —{' '}
+                            <strong className={styles.whatsappAccent}>instant bot access.</strong>
                         </p>
                     </div>
                     <a
-                        href="https://wa.me/2348000000000"
+                        href={getWhatsAppLink('Hi DAL')}
                         target="_blank"
                         rel="noopener noreferrer"
                         className={styles.whatsappBtn}
                     >
                         <MessageCircle size={20} aria-hidden="true" />
-                        <span>Chat Now</span>
+                        <span>Chat on WhatsApp</span>
                     </a>
                 </div>
             </section>

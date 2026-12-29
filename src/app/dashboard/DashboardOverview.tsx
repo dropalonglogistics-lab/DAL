@@ -98,9 +98,9 @@ export default function DashboardOverview({
         { icon: Map, label: 'Your Routes', value: String(routes.length), sub: 'Contributions' },
         {
             icon: Crown,
-            label: 'Subscription',
-            value: profile?.is_premium ? 'Premium' : 'Free',
-            sub: profile?.is_premium ? 'Active' : 'Upgrade available',
+            label: 'Community Tier',
+            value: (profile?.points ?? 0) >= 1500 ? 'Pioneer' : (profile?.points ?? 0) >= 500 ? 'Contributor' : 'Member',
+            sub: 'Active standing',
         },
     ];
 

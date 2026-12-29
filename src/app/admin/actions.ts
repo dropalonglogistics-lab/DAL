@@ -171,37 +171,93 @@ export async function updateRouteStatus(formData: FormData) {
 export async function updateRouteDetails(formData: FormData) {
     try {
         const routeId = formData.get('routeId') as string
-        const name = formData.get('name') as string
-        const origin = formData.get('start_location') as string
-        const destination = formData.get('destination') as string
-        const description = formData.get('description') as string
-        const status = formData.get('status') as string
-        const itineraryStr = formData.get('stopsJSON') as string
-
         const { isAdmin } = await verifyAdminStatus()
         if (!isAdmin) return { error: 'Unauthorized' }
 
-        let legs = []
+        if (!routeId) return { error: 'Missing route ID' }
+
+        const name = ((formData.get('name') as string) || '').trim()
+        const origin = ((formData.get('origin') as string) || (formData.get('start_location') as string) || '').trim()
+        const destination = ((formData.get('destination') as string) || '').trim()
+        const status = ((formData.get('status') as string) || 'approved').trim()
+        const description = ((formData.get('description') as string) || '').trim()
+        const vehicleType = ((formData.get('vehicle_type_used') as string) || '').trim()
+        const difficulty = ((formData.get('difficulty_level') as string) || '').trim()
+        const roadCondition = ((formData.get('road_condition') as string) || '').trim()
+        const detailedDirections = ((formData.get('detailed_directions') as string) || '').trim()
+        const tipsAndWarnings = ((formData.get('tips_and_warnings') as string) || '').trim()
+
+        const fareMinRaw = formData.get('fare_min') ?? formData.get('fare_price_range_min')
+        const fareMaxRaw = formData.get('fare_max') ?? formData.get('fare_price_range_max')
+        const durationMinRaw = formData.get('duration_minutes') ?? formData.get('estimated_travel_time_min')
+        const durationMaxRaw = formData.get('estimated_travel_time_max')
+
+        const fareMin = fareMinRaw !== null && fareMinRaw !== '' ? Number(fareMinRaw) : null
+        const fareMax = fareMaxRaw !== null && fareMaxRaw !== '' ? Number(fareMaxRaw) : null
+        const durationMin = durationMinRaw !== null && durationMinRaw !== '' ? Number(durationMinRaw) : null
+        const durationMax = durationMaxRaw !== null && durationMaxRaw !== '' ? Number(durationMaxRaw) : null
+
+        const itineraryStr = formData.get('stopsJSON') as string
+        let legs: any[] = []
         if (itineraryStr) {
             try {
-                legs = JSON.parse(itineraryStr)
-            } catch (e) { /* ignore */ }
+                const parsed = JSON.parse(itineraryStr)
+                if (Array.isArray(parsed)) legs = parsed
+            } catch { /* ignore invalid JSON */ }
         }
 
         const supabase = await createClient()
-        const updates: any = {
-            name,
+
+        // Inspect existing row keys so we only write columns that exist in the live schema
+        const { data: existingRow, error: fetchErr } = await supabase
+            .from('routes')
+            .select('*')
+            .eq('id', routeId)
+            .maybeSingle()
+
+        if (fetchErr || !existingRow) {
+            return { error: fetchErr?.message || 'Route not found' }
+        }
+
+        const existingKeys = new Set(Object.keys(existingRow))
+        const candidateUpdates: Record<string, any> = {
+            name: name || `${origin} to ${destination}`,
+            route_title: name || `${origin} to ${destination}`,
             origin,
+            start_location: origin,
             destination,
+            status,
             description,
+            vehicle_type_used: vehicleType,
+            vehicle_type: vehicleType,
+            fare_min: fareMin,
+            fare_max: fareMax,
+            fare_price_range_min: fareMin,
+            fare_price_range_max: fareMax,
+            duration_minutes: durationMin,
+            estimated_travel_time_min: durationMin,
+            estimated_travel_time_max: durationMax,
+            difficulty_level: difficulty || null,
+            road_condition: roadCondition || null,
+            detailed_directions: detailedDirections || null,
+            tips_and_warnings: tipsAndWarnings || null,
             legs,
-            status
+            stops_along_the_way: legs.map((l: any) => l.location).filter(Boolean).join(' → '),
+        }
+
+        const updates: Record<string, any> = {}
+        for (const [key, value] of Object.entries(candidateUpdates)) {
+            if (existingKeys.has(key) && value !== undefined) {
+                updates[key] = value
+            }
         }
 
         const { error } = await supabase.from('routes').update(updates).eq('id', routeId)
         if (error) return { error: error.message }
-        
+
+        revalidatePath('/admin')
         revalidatePath('/admin/routes')
+        revalidatePath('/admin/all-routes')
         revalidatePath('/search')
         return { success: true }
     } catch (err: any) {

@@ -205,10 +205,6 @@ export default function Navbar() {
 
                 {/* Right: Actions */}
                 <div className={styles.actions}>
-                    <Link href="/premium" className={`${styles.goPremiumBtn} ${styles.desktopOnly}`}>
-                        Go Premium
-                    </Link>
-
                     <button
                         type="button"
                         className={styles.themeToggleBtn}
@@ -335,9 +331,6 @@ export default function Navbar() {
                             <Link href="/profile" className={styles.mobileNavLink} onClick={() => setIsMobileMenuOpen(false)}>
                                 My Profile
                             </Link>
-                            <Link href="/premium" className={styles.mobileNavLink} onClick={() => setIsMobileMenuOpen(false)}>
-                                Go Premium
-                            </Link>
                             <button
                                 type="button"
                                 className={`${styles.mobileNavLink} ${styles.mobileSignOutLink}`}
@@ -347,12 +340,9 @@ export default function Navbar() {
                             </button>
                         </>
                     ) : (
-                        <div className={styles.mobileAuthRow}>
+                        <div className={styles.mobileAuthRow} style={{ gridTemplateColumns: '1fr' }}>
                             <Link href="/login" className={styles.signInBtn} onClick={() => setIsMobileMenuOpen(false)}>
                                 Sign In
-                            </Link>
-                            <Link href="/premium" className={styles.goPremiumBtn} onClick={() => setIsMobileMenuOpen(false)}>
-                                Go Premium
                             </Link>
                         </div>
                     )}

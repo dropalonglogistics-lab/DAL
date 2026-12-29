@@ -9,7 +9,14 @@ import AnalyticsTracker from '@/components/analytics/AnalyticsTracker';
 export const metadata: Metadata = {
     title: 'Drop Along Logistics (DAL)',
     description: 'Intelligent Urban Routing & Mobility Platform for Port Harcourt and beyond.',
-    icons: { icon: '/dal-logo-dark.png' },
+    icons: {
+        icon: [
+            { url: '/favicon.ico', sizes: 'any' },
+            { url: '/icon.png', type: 'image/png', sizes: '192x192' },
+        ],
+        shortcut: '/favicon.ico',
+        apple: '/apple-icon.png',
+    },
 };
 
 /**
